@@ -3,6 +3,8 @@ package gui.fliesen;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.util.Vector;
 
 import business.kunde.KundeModel;
@@ -195,4 +197,61 @@ public class FliesenControl {
  		}
  		return true;
  	}
+
+	public void exportiereSonderwuenscheAlsCsv(int[][] sonderwünschezuFliesenInCSVExportieren) {
+	    try {
+	        if (sonderwünschezuFliesenInCSVExportieren == null || sonderwünschezuFliesenInCSVExportieren.length == 0) {
+	            fliesenView.zeigeInfo(
+	                "Export",
+	                "Keine Sonderwünsche zu Fliesen vorhanden."
+	            );
+	            return;
+	        }
+
+	        if (kundeModel.getKunde() == null) {
+	            fliesenView.zeigeInfo(
+	                "Export fehlgeschlagen",
+	                "Kein Kunde ausgewählt."
+	            );
+	            return;
+	        }
+
+	        int kundennummer = kundeModel.getKunde().getIdKunde();
+	        String nachname = kundeModel.getKunde().getNachname();
+
+	        String dateiname =
+	            kundennummer + "_" + nachname + "_Fliesen.csv";
+	        File file = new File(dateiname);
+
+	        try (FileWriter writer = new FileWriter(file)) {
+	            writer.write("Sonderwunsch;Anzahl;Einzelpreis;Gesamtpreis\n");
+
+	            for (int[] sw : sonderwünschezuFliesenInCSVExportieren) {
+	                Sw sonderwunsch = Sw.findeMitId(sw[0]);
+	                int anzahl = sw[1];
+	                double einzelpreis = sonderwunsch.preis;
+	                double gesamtpreis = anzahl * einzelpreis;
+
+	                writer.write(
+	                    sonderwunsch.bes + ";" +
+	                    anzahl + ";" +
+	                    einzelpreis + ";" +
+	                    gesamtpreis + "\n"
+	                );
+	            }
+	        }
+
+	        fliesenView.zeigeInfo(
+	            "Export erfolgreich",
+	            "CSV-Datei wurde erstellt:\n" + file.getAbsolutePath()
+	        );
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        fliesenView.zeigeInfo(
+	            "Export fehlgeschlagen",
+	            "Die CSV-Datei konnte nicht erstellt werden."
+	        );
+	    }
+	}
 }

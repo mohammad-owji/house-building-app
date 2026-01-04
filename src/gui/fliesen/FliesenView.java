@@ -1,6 +1,7 @@
 package gui.fliesen;
 
 import gui.basis.BasisView;
+import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -302,6 +303,13 @@ public class FliesenView extends BasisView {
         return result;
     }
   	
+    public void zeigeInfo(String titel, String nachricht) {
+		Alert a = new Alert(Alert.AlertType.INFORMATION);
+		a.setTitle(titel);
+		a.setHeaderText(null);
+		a.setContentText(nachricht);
+		a.showAndWait();
+	}
   	/**
 	 * Wird von BasisView-Button "Speichern" aufgerufen.
 	 * Übergibt die Auswahl zum Speichern an Control.
@@ -315,5 +323,7 @@ public class FliesenView extends BasisView {
     // TODO: CSV-Export für Fenster-Sonderwünsch implementieren.
 	@Override
 	protected void exportiereSonderwuenscheAlsCsv() {
+        int[][] daten = checkboxenZuAnzahlSonderwuensche();
+		fliesenControl.exportiereSonderwuenscheAlsCsv(daten);
 	}
 }
