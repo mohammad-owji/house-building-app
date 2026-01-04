@@ -1,9 +1,12 @@
 package gui.sanitaerinstallation;
 
 import business.kunde.KundeModel;
+import business.kunde.Sw;
 import business.kunde.SwKategorie;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+
+import java.util.Vector;
 
 public class SanitaerinstallationControl {
 	
@@ -33,7 +36,57 @@ public class SanitaerinstallationControl {
 	}
 	
 	public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl){
-		return true; // TODO
+        // Prüfe, ob DG vorhanden ist
+        boolean hausHatDG;
+        try {
+            hausHatDG = kundeModel.hatKundeDG();
+        } catch (Exception e) {
+            sanitaerView.zeigeKonfliktFenster("Fehler beim Prüfen des Haustyps",
+                    "Es konnte nicht herausgefunden werden, ob das Haus ein Dachgeschoss hat");
+            return false;
+        }
+
+        String text = "";
+
+        // Aussenanlagen-Varianten haben alle Anzahl 0 oder 1
+        Vector<Integer> swOhneAnzahl = new Vector<Integer>();
+        for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl)
+            if (swMitAnzahl[1] == 1)
+                swOhneAnzahl.add(swMitAnzahl[0]);
+
+        // 6.2 falls DG
+        // 6.3 falls nicht 6.1
+        // 6.4 falls nicht 6.2
+        // aus Trello > Backlog > "[Info] Konstellation an Sonderwünschen"
+
+        // Durch ausgewaehlteSwMitAnzahl iterieren
+        for (int swId: swOhneAnzahl) {
+            switch (Sw.findeMitId(swId)) { // Enum über id an Index 0 holen
+                case WASCHBECKEN_DG_GROSS: // 6.2 nur wenn DG
+                    if (!hausHatDG)
+                        text += "" + Sw.idZuText(Sw.WASCHBECKEN_DG_GROSS) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+                    break;
+                case DUSCHE_OG_TIEF: // 6.3 nur wenn nicht 6.1
+                    if (swOhneAnzahl.contains(Sw.WASCHBECKEN_OG_GROSS.id))
+                        text += "" + Sw.idZuText(Sw.DUSCHE_OG_TIEF) + " kann nicht mit " +
+                                Sw.idZuText(Sw.WASCHBECKEN_OG_GROSS) + " ausgewählt werden\n";
+                    break;
+                case DUSCHE_DG_TIEF: // 6.4 nur wenn nicht 6.2
+                    if (swOhneAnzahl.contains(Sw.WASCHBECKEN_DG_GROSS.id))
+                        text += "" + Sw.idZuText(Sw.DUSCHE_DG_TIEF) + " kann nicht mit " +
+                                Sw.idZuText(Sw.WASCHBECKEN_DG_GROSS) + " ausgewählt werden\n";
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // Wenn mindestens ein Verstoß, zeige alle Verstöße und gebe false zurück
+        if (!text.isEmpty()) {
+            sanitaerView.zeigeKonfliktFenster("Konstellation nicht erlaubt", text);
+            return false;
+        }
+        return true;
 	}
 	
 	public void exportiereSonderwuenscheAlsCsv(int[][] sanitaerSwMitAnzahl) {
