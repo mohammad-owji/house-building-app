@@ -31,46 +31,7 @@ public class HeizungControl {
         if (swHeizung != null)
             heizungView.updateSwInView(swHeizung);
     }
-    
-    // Speichern der ausgewählten Sonderwuensche
-    @Deprecated
-    public void speichereSonderwuensche(int[] heizungsSw) {
-        // Erst Konstellation prüfen
-        if (!pruefeKonstellationHeizkoerper(heizungsSw)) {
-            // Konflikt -> nicht speichern
-            return;
-        }
 
-        try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
-                    heizungsSw,
-                    SwKategorie.HEIZKOERPER.id
-            );
-        } catch (Exception e) {
-            System.out.println("Sonderwünsche zu Heizungen konnten nicht gespeichert werden.");
-            e.printStackTrace();
-        }
-    }
-    @Deprecated
-    public void speichereSonderwuensche(int[] heizungsSw, int[][] heizungsSwMitAnzahl) {
-        // Erst Konstellation prüfen
-        if (!pruefeKonstellationHeizkoerper(heizungsSw, heizungsSwMitAnzahl)) {
-            // Konflikt -> nicht speichern
-            return;
-        }
-
-        try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
-                    heizungsSw,
-                    heizungsSwMitAnzahl,
-                    SwKategorie.HEIZKOERPER.id
-            );
-        } catch (Exception e) {
-            System.out.println("Sonderwünsche zu Heizungen konnten nicht gespeichert werden.");
-            e.printStackTrace();
-        }
-    }
-    
 	// Aktuellste Version
 	public void speichereSonderwuensche(int[][] heizungsSwMitAnzahl) {
 		// Erst Konstellation prüfen
@@ -90,19 +51,108 @@ public class HeizungControl {
         }
 	} 
     
-    @Deprecated
-    public boolean pruefeKonstellationHeizkoerper(int[] ausgewaehlteSw) {
-        return true; // Erst alles durchlassen. Implementiation ist Priorität [5]
-    }
-    
-    @Deprecated
-    public boolean pruefeKonstellationHeizkoerper(int[] ausgewaehlteSw, int[][] ausgewaehlteSwMitAnzahl) {
-        return true; // Erst alles durchlassen. Implementiation ist Priorität [5]
-    }
-    
+
 	// Aktuellste Version
 	public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl){
-		return true;
+        boolean hausHatDG;
+        try {
+            hausHatDG = kundeModel.hatKundeDG();
+        } catch (Exception e) {
+            heizungView.zeigeKonfliktFenster("Fehler beim Prüfen des Haustyps",
+                    "Es konnte nicht herausgefunden werden, ob das Haus ein Dachgeschoss hat");
+            return false;
+        }
+
+        int[][] ausgewaehlteSwMitAnzahlAusDBGrundriss = kundeModel.gibAusgewaehlteSwMitAnzahlAusDb(SwKategorie.GRUNDRISS.id);
+        assert ausgewaehlteSwMitAnzahlAusDBGrundriss != null;
+        boolean groszesZimmerOGVorhanden = false;
+        boolean ausfuehrungBad = false;
+        for (int[] swMitAnzahlGrundriss: ausgewaehlteSwMitAnzahlAusDBGrundriss) {
+            if(swMitAnzahlGrundriss[0] == Sw.GROSSES_ZIMMER_OG.id) {
+                groszesZimmerOGVorhanden = true;
+            } else if(swMitAnzahlGrundriss[0] == Sw.AUSFUEHRUNG_BAD_DG.id) {
+                ausfuehrungBad = true;
+            }
+        }
+        int heizungenAnzahl = 0;
+        // Keller
+        if (hausHatDG) { // Eine wenn DG vorhanden
+            heizungenAnzahl++;
+            // DG
+            // 3 wenn Bad, sonst 2
+            if (ausfuehrungBad) {
+                heizungenAnzahl += 3;
+            } else {
+                heizungenAnzahl += 2;
+            }
+        } else { // Zwei wenn kein DG -> dann Kellerraum
+            heizungenAnzahl += 2;
+        }
+        // EG
+        heizungenAnzahl += 2; // Immer 2 im EG
+        // OG
+        // 3 wenn großes Zimmer, sonst 4
+        if (groszesZimmerOGVorhanden) {
+            heizungenAnzahl += 3;
+        } else {
+            heizungenAnzahl += 4;
+        }
+
+        String text = "";
+
+        int stdHeizkoerperAnzahl = 0;
+        int gewuenschteGlatteHeizkoerperAnzahl = 0;
+
+        for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl) {
+            switch (Sw.findeMitId(swMitAnzahl[0])) {
+                case STD_HEIZKOERPER -> {
+                    stdHeizkoerperAnzahl = swMitAnzahl[1];
+                    if (swMitAnzahl[1] > 5) {
+                        text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (5).\n",
+                                "zusätzlichen Standard Heizkörper", swMitAnzahl[1]);
+                    }
+                }
+                case GLATT_HEIZKOERPER -> {
+                    gewuenschteGlatteHeizkoerperAnzahl = swMitAnzahl[1];
+                }
+                case HANDTUCH -> {
+                    if (swMitAnzahl[1] == 2) {
+                        if (!hausHatDG || !ausfuehrungBad) {
+                            text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (1) für Häuser ohne Dachgeschoss und ohne Ausführung eines Bad.\n",
+                                    "Handtuchheizkörper", swMitAnzahl[1]);
+                        }
+                    } else if (swMitAnzahl[1] > 2) {
+                        text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (2).\n",
+                                "Handtuchheizkörper", swMitAnzahl[1]);
+                    }
+                }
+                case FBH_OHNE_DG -> {
+                    if (hausHatDG) {
+                        text += String.format("Die Auswahl von '%s' ist nicht erlaubt, da das Haus ein Dachgeschoss hat.\n",
+                                "Fußbodenheizung ohne Dachgeschoss");
+                    }
+                }
+                case FBH_MIT_DG -> {
+                    if (!hausHatDG) {
+                        text += String.format("Die Auswahl von '%s' ist nicht erlaubt, da das Haus kein Dachgeschoss hat.\n",
+                                "Fußbodenheizung mit Dachgeschoss");
+                    }
+                }
+            }
+        }
+
+
+       if (gewuenschteGlatteHeizkoerperAnzahl > stdHeizkoerperAnzahl + heizungenAnzahl) {
+           text += String.format("Die Gesamtanzahl der ausgewählten glatten Heizkörper (%d) überschreitet die mögliche Anzahl (%d).\n",
+                   gewuenschteGlatteHeizkoerperAnzahl, stdHeizkoerperAnzahl + heizungenAnzahl);
+       }
+
+        // Wenn mindestens ein Verstoß, zeige alle Verstöße und gebe false zurück
+        if (!text.isEmpty()) {
+            heizungView.zeigeKonfliktFenster("Konstellation nicht erlaubt", text);
+            return false;
+        }
+        return true;
 	}
 	
 	public void exportiereSonderwuenscheAlsCsv(int[][] heizungSwMitAnzahl) {
