@@ -146,26 +146,40 @@ public class InnentuerenControl {
 
         String text = "";
 
+        int[] swKlarglasTuerInnen  = null;
+        int[] swMilchglasTuerInnen = null;
+
         for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl) {
             switch(Sw.findeMitId(swMitAnzahl[0])) {
                 case KLARGLAS_TUER_INNEN -> {
+                    swKlarglasTuerInnen = swMitAnzahl;
                     if (swMitAnzahl[1] > tuerenAnzahl) {
                         text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (%d).\n",
                                 "Klarglas Tueren", swMitAnzahl[1], tuerenAnzahl);
                     }
                 }
                 case MILCHGLAS_TUER_INNEN -> {
+                    swMilchglasTuerInnen = swMitAnzahl;
                     if (swMitAnzahl[1] > tuerenAnzahl) {
                         text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (%d).\n",
                                 "Milchglas Tueren", swMitAnzahl[1], tuerenAnzahl);
                     }
                 }
-
                 case HOLZTUER_GARAGE -> {
                     if (!hausHatDG) {
                         text += String.format("Die Auswahl '%s' ist nur möglich, wenn das Haus ein Dachgeschoss hat.\n", Sw.idZuText(Sw.HOLZTUER_GARAGE.id));
                     }
                 }
+            }
+        }
+
+        if (swKlarglasTuerInnen != null && swMilchglasTuerInnen != null) {
+            int gesamtAnzahl = swKlarglasTuerInnen[1] + swMilchglasTuerInnen[1];
+            if (gesamtAnzahl > tuerenAnzahl) {
+                text += String.format("Die kombinierte Anzahl der ausgewählten '%s' (%d) und '%s' (%d) überschreitet die mögliche Anzahl (%d).\n",
+                        "Klarglas Tueren", swKlarglasTuerInnen[1],
+                        "Milchglas Tueren", swMilchglasTuerInnen[1],
+                        tuerenAnzahl);
             }
         }
 
