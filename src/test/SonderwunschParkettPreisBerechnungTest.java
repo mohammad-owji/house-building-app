@@ -1,29 +1,11 @@
-package test;
-
+package test; 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
-import javax.swing.JCheckBox;
-import javax.swing.JTextField;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import business.kunde.SonderwuenscheDAOImplementation;
 import business.kunde.Sw;
-import gui.aussenanlagen.AussenanlagenControl;
-import gui.basis.BasisView;
-import gui.parkett.ParkettView;
 
 public class SonderwunschParkettPreisBerechnungTest {
-
-   private ParkettView parkettViewMock;
-
-
-    // Mock
-    private AussenanlagenControl aussenMock;
-
     boolean LHD_M_ESS_EG;			
     boolean LHD_M_KUECHE_EG;	
     boolean SP_ESS_EG;				
@@ -37,9 +19,16 @@ public class SonderwunschParkettPreisBerechnungTest {
 
     @BeforeEach
     void setUp() {
-        parkettViewMock = mock(ParkettView.class);
-        aussenMock = mock(AussenanlagenControl.class);
-        when(aussenMock.pruefeKonstellationAussenanlagen(any())).thenReturn(true);
+        LHD_M_ESS_EG = false;			
+        LHD_M_KUECHE_EG = false;	
+        SP_ESS_EG = false;				
+        SP_KUECHE_EG = false;
+        LHD_M_OG = false;		
+        SP_OG = false;				
+        LHD_M_KOMPLETT_DG = false;	
+        LDH_M_OHNE_BAD_DG = false;	
+        SP_KOMPLETT_DG = false;
+        SP_OHNE_BAD_DG = false;
 
     }
 
