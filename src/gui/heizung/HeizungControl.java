@@ -80,7 +80,7 @@ public class HeizungControl {
         }
         
         try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
+            kundeModel.speichereSonderwuenscheFuerKategorie_valide(
             		heizungsSwMitAnzahl,
                     SwKategorie.HEIZKOERPER.id
             );

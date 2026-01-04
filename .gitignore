@@ -9,3 +9,9 @@ target/
 # OS files
 .DS_Store
 Thumbs.db
+
+# IntelliJ IDEA
+.idea
+
+# Placeholder images
+/classes/production/PM_WS_25/gui/images/hausPlaceholder.png

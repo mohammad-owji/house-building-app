@@ -58,16 +58,16 @@ void testSpeichereSonderwuensche_speichertWennKonstellationOK() throws Exception
 
     AussenanlagenControl control = mock(AussenanlagenControl.class);
 
-    int[] mockSw = {90, 91, 92};
+    int[][] mockSw = {{9, 1}, {8, 2}};
 
     // Konstellation OK
-    doReturn(true).when(control).pruefeKonstellationAussenanlagen(mockSw);
+    doReturn(true).when(control).pruefeKonstellationSonderwuensche(mockSw);
 
     // --- Testaufruf ---
     control.speichereSonderwuensche(mockSw);
 
     // Speicherung muss passiert sein
-    verify(model).speichereSonderwuenscheFuerKategorie(mockSw, SwKategorie.AUSSENANLAGEN.id);
+    verify(model).speichereSonderwuenscheFuerKategorie_valide(mockSw, SwKategorie.AUSSENANLAGEN.id);
 }
 
 
@@ -79,17 +79,17 @@ void testSpeichereSonderwuensche_speichertWennKonstellationOK() throws Exception
 
         AussenanlagenControl control = mock(AussenanlagenControl.class);
 
-        int[] mockSw = {9, 8};
+        int[][] mockSw = {{9, 1}, {8, 2}};
         // Diese Zeilen sollte angepasst werden, wenn die Methode pruefeKonstellationAussenanlagen erweitert wird
 
         //Konstellation NICHT OK
-        doReturn(true).when(control).pruefeKonstellationAussenanlagen(mockSw);
+        doReturn(true).when(control).pruefeKonstellationSonderwuensche(mockSw);
 
         // --- Test ---
         control.speichereSonderwuensche(mockSw);
 
         // Speicherung darf NICHT erfolgen
-        verify(model, never()).speichereSonderwuenscheFuerKategorie(any(), anyInt());
+        verify(model, never()).speichereSonderwuenscheFuerKategorie_valide(any(), anyInt());
     }
     
 }

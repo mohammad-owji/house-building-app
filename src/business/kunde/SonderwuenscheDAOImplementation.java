@@ -127,15 +127,16 @@ public class SonderwuenscheDAOImplementation implements SonderwuenscheDAO {
 				+ "FROM Sonderwunsch_has_Haus swh " + "INNER JOIN Sonderwunsch sw "
 				+ "ON swh.Sonderwunsch_idSonderwunsch = sw.idSonderwunsch " + "WHERE swh.Haus_Hausnr = ? "
 				+ "AND sw.Sonderwunschkategorie_idSonderwunschkategorie = ?;";
-		try (PreparedStatement pstmt = con.prepareStatement(sql)) {
+       try (PreparedStatement pstmt = con.prepareStatement(sql)) {
 			pstmt.setFetchSize(100);
 			pstmt.setInt(1, hausnummer);
 			pstmt.setInt(2, kategorieId);
 			ResultSet result = pstmt.executeQuery();
 
 			LinkedList<Object> ausgewaehlteSw = new LinkedList<Object>();
+
 			while (result.next()) {
-				ausgewaehlteSw.add(new int[] { result.getInt(1), result.getInt(2) });
+               ausgewaehlteSw.add(new int[] { result.getInt(1), result.getInt(2) });
 			}
 			result.close();
 			pstmt.close();
