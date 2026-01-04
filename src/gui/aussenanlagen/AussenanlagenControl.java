@@ -67,11 +67,6 @@ public class AussenanlagenControl {
 
         String text = "";
 
-        for(int[] swMitAnzahl: ausgewaehlteSwMitAnzahl) {
-            System.out.println("Ausgewählter Sonderwunsch ID: " + swMitAnzahl[0] +
-                    " mit Anzahl: " + swMitAnzahl[1]);
-        }
-
         // Aussenanlagen-Varianten haben alle Anzahl 0 oder 1
         Vector<Integer> swOhneAnzahl = new Vector<Integer>();
         for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl)
@@ -112,19 +107,15 @@ public class AussenanlagenControl {
                                 Sw.idZuText(Sw.EA_GARAGENTOR) + " ausgewählt werden\n";
                     break;
                 default:
-                    System.out.println("Sonderwunsch mit ID " + swId
-                            + " hat keinen Fall beim Prüfen der Konstellation (Aussenanlagen-Varianten)");
                     break;
             }
         }
 
         // Wenn mindestens ein Verstoß, zeige alle Verstöße und gebe false zurück
         if (!text.isEmpty()) {
-            System.out.println("Konflikte bei Sonderwünschen zu Aussenanlagen-Varianten:\n" + text);
             aussenanlagenView.zeigeKonfliktFenster("Konstellation nicht erlaubt", text);
             return false;
         }
-        System.out.println("Konstellation der Sonderwünsche zu Aussenanlagen-Varianten ist valide.");
         return true;
 	}
 	

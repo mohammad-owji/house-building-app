@@ -2,6 +2,7 @@ package gui.innentueren;
 
 import java.io.File;
 import java.io.FileWriter;
+import java.util.Vector;
 
 import business.kunde.KundeModel;
 import business.kunde.Sw;
@@ -54,7 +55,7 @@ public class InnentuerenControl {
     @Deprecated
     public void speichereSonderwuensche(int[] innentuerenSw, int[][] innentuerenSwMitAnzahl) {
     	// Erst Konstellation prüfen
-        if (!pruefeKonstellationSonderwuensche(innentuerenSw, innentuerenSwMitAnzahl))
+        if (!pruefeKonstellationSonderwuensche(innentuerenSwMitAnzahl))
         	return;
         
     	try {
@@ -89,21 +90,91 @@ public class InnentuerenControl {
              e.printStackTrace();
          }
  	} 
-    
-    // Spätere Implementierung
-    @Deprecated
-    public boolean pruefeKonstellationSonderwuensche(int[] ausgewaehlteSw) {
-        return true;
-    }
-    
-    @Deprecated
-    public boolean pruefeKonstellationSonderwuensche(int[] ausgewaehlteSw, int[][] ausgewaehlteSwMitAnzahl) {
-        return true; // TODO
-    }
+
     
     // Aktuellste Version
  	public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl){
- 		return true;
+        boolean hausHatDG;
+        try {
+            hausHatDG = kundeModel.hatKundeDG();
+        } catch (Exception e) {
+            innentuerenView.zeigeKonfliktFenster("Fehler beim Prüfen des Haustyps",
+                    "Es konnte nicht herausgefunden werden, ob das Haus ein Dachgeschoss hat");
+            return false;
+        }
+
+        int[][] ausgewaehlteSwMitAnzahlAusDBGrundriss = kundeModel.gibAusgewaehlteSwMitAnzahlAusDb(SwKategorie.GRUNDRISS.id);
+        assert ausgewaehlteSwMitAnzahlAusDBGrundriss != null;
+        boolean tuerKuecheVorhanden = false;
+        boolean groszesZimmerOGVorhanden = false;
+        boolean abgetrennterTreppenraum = false;
+        boolean ausfuehrungBad = false;
+        for (int[] swMitAnzahlGrundriss: ausgewaehlteSwMitAnzahlAusDBGrundriss) {
+            if (swMitAnzahlGrundriss[0] == Sw.TUER_KUECHE.id) {
+                tuerKuecheVorhanden = true;
+            } else if(swMitAnzahlGrundriss[0] == Sw.GROSSES_ZIMMER_OG.id) {
+                groszesZimmerOGVorhanden = true;
+            } else if(swMitAnzahlGrundriss[0] == Sw.TREPPENRAUM_DG.id) {
+                abgetrennterTreppenraum = true;
+            } else if(swMitAnzahlGrundriss[0] == Sw.AUSFUEHRUNG_BAD_DG.id) {
+                ausfuehrungBad = true;
+            }
+        }
+        int tuerenAnzahl = 0;
+        // Keller
+        if (hausHatDG) { // Eine wenn DG vorhanden
+            tuerenAnzahl++;
+            // DG
+            if (abgetrennterTreppenraum && ausfuehrungBad) {
+                tuerenAnzahl += 2;
+            } else if (abgetrennterTreppenraum || ausfuehrungBad) {
+                tuerenAnzahl += 1;
+            }
+        } else { // Zwei wenn kein DG -> dann Kellerraum
+            tuerenAnzahl += 2;
+        }
+        // EG
+        if (tuerKuecheVorhanden) {;
+            tuerenAnzahl += 1;
+        }
+        // OG
+        if (groszesZimmerOGVorhanden) {
+            tuerenAnzahl += 3;
+        } else {
+            tuerenAnzahl += 4;
+        }
+
+        String text = "";
+
+        for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl) {
+            switch(Sw.findeMitId(swMitAnzahl[0])) {
+                case KLARGLAS_TUER_INNEN -> {
+                    if (swMitAnzahl[1] > tuerenAnzahl) {
+                        text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (%d).\n",
+                                "Klarglas Tueren", swMitAnzahl[1], tuerenAnzahl);
+                    }
+                }
+                case MILCHGLAS_TUER_INNEN -> {
+                    if (swMitAnzahl[1] > tuerenAnzahl) {
+                        text += String.format("Die Anzahl der ausgewählten '%s' (%d) überschreitet die mögliche Anzahl (%d).\n",
+                                "Milchglas Tueren", swMitAnzahl[1], tuerenAnzahl);
+                    }
+                }
+
+                case HOLZTUER_GARAGE -> {
+                    if (!hausHatDG) {
+                        text += String.format("Die Auswahl '%s' ist nur möglich, wenn das Haus ein Dachgeschoss hat.\n", Sw.idZuText(Sw.HOLZTUER_GARAGE.id));
+                    }
+                }
+            }
+        }
+
+        // Wenn mindestens ein Verstoß, zeige alle Verstöße und gebe false zurück
+        if (!text.isEmpty()) {
+            innentuerenView.zeigeKonfliktFenster("Konstellation nicht erlaubt", text);
+            return false;
+        }
+        return true;
  	}
  	
  	public void exportiereSonderwuenscheAlsCsv(int[][] innentuerenSwMitAnzahl) {
