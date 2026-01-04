@@ -141,6 +141,7 @@ public class GrundrissView extends BasisView{
     	this.grundrissControl.leseGrundrissSonderwuensche();
     }
     
+    @Deprecated
     @Override
     public void updateSwCheckboxen(int[] ausgewaehlteSw) {
     	// Alles zurücksetzen
@@ -181,6 +182,46 @@ public class GrundrissView extends BasisView{
     }
     
     @Override
+    public void updateSwInView(int[][] ausgewaehlteSw) {
+    	// Alles zurücksetzen
+    	chckBxWandKueche.setSelected(false);
+    	chckBxTuerKueche.setSelected(false);
+    	chckBxGrossesZimmerOG.setSelected(false);
+    	chckBxTreppenraumDG.setSelected(false);
+    	chckBxVorrichtungBadDG.setSelected(false);
+    	chckBxAusfuehrungBadDG.setSelected(false);
+    	
+    	// Checkboxen für vorkommende IDs ankreuzen 
+    	if (ausgewaehlteSw == null) return;
+    	for (int[] sw: ausgewaehlteSw) {
+    		if (sw == null || sw.length != 2) continue;
+    		switch (Sw.findeMitId(sw[0])) {
+    			case WAND_KUECHE:
+    				chckBxWandKueche.setSelected(true);
+    				break;
+    			case TUER_KUECHE:
+    				chckBxTuerKueche.setSelected(true);
+    				break;
+    			case GROSSES_ZIMMER_OG:
+    				chckBxGrossesZimmerOG.setSelected(true);
+    				break;
+    			case TREPPENRAUM_DG:
+    				chckBxTreppenraumDG.setSelected(true);
+    				break;
+    			case VORRICHTUNG_BAD_DG:
+    				chckBxVorrichtungBadDG.setSelected(true);
+    				break;
+    			case AUSFUEHRUNG_BAD_DG:
+    				chckBxAusfuehrungBadDG.setSelected(true);
+    				break;
+    			default:
+    				System.out.println(
+    						"Unbekannte Sonderwunsch-ID zu Heizkörpern: " + sw[0]);
+    		}
+    	}
+    }
+    
+    @Override
     public boolean[] holeIsSelectedFuerCheckboxen() {
     	return new boolean[] {
     			chckBxWandKueche.isSelected(),
@@ -214,11 +255,17 @@ public class GrundrissView extends BasisView{
         
         return grundrissSw;
     }
+    /*
+    @Override
+    public int[][] spinnerZu2DIntArray() {
+    	return null;
+    }*/
     
- 	/* berechnet den Preis der ausgesuchten Sonderwuensche und zeigt diesen an */
+ 	/** berechnet den Preis der ausgesuchten Sonderwuensche und zeigt diesen an */
   	@Override
     protected void berechneUndZeigePreisSonderwuensche(){
-  		grundrissControl.pruefeKonstellationSonderwuensche(checkboxenZuIntArray());
+  		if (!grundrissControl.pruefeKonstellationSonderwuensche(checkboxenZuAnzahlSonderwuensche()))
+  			return;
   		
   		double preis = 0.0;
   		
@@ -232,16 +279,58 @@ public class GrundrissView extends BasisView{
   		txtGesamt.setText(String.format("%.2f", preis));
   	}
   	
-  	/*
+  	protected int[][] checkboxenZuAnzahlSonderwuensche() {
+    	Vector<int[]> v = new Vector<>();
+
+    	if (chckBxWandKueche.isSelected()) {
+    	    v.add(new int[]{ Sw.WAND_KUECHE.id, 1 });
+    	}
+    	if (chckBxTuerKueche.isSelected()) {
+    	    v.add(new int[]{ Sw.TUER_KUECHE.id, 1 });
+    	}
+    	if (chckBxGrossesZimmerOG.isSelected()) {
+    	    v.add(new int[]{ Sw.GROSSES_ZIMMER_OG.id, 1 });
+    	}
+    	if (chckBxTreppenraumDG.isSelected()) {
+    	    v.add(new int[]{ Sw.TREPPENRAUM_DG.id, 1 });
+    	}
+    	if (chckBxVorrichtungBadDG.isSelected()) {
+    	    v.add(new int[]{ Sw.VORRICHTUNG_BAD_DG.id, 1 });
+    	}
+    	if (chckBxAusfuehrungBadDG.isSelected()) {
+    	    v.add(new int[]{ Sw.AUSFUEHRUNG_BAD_DG.id, 1 });
+    	}
+        
+        return getAlleTupel(v);
+    }
+    
+    protected int[][] getAlleTupel(Vector<int[]> v) {
+        int[][] result = new int[v.size()][];
+
+        for (int i = 0; i < v.size(); i++) {
+            result[i] = v.get(i);
+        }
+
+        return result;
+    }
+  	
+  	/**
 	 * Wird von BasisView-Button "Speichern" aufgerufen.
 	 * Übergibt die Auswahl zum Speichern an Control.
 	 */
   	@Override
-  	protected void speichereSonderwuensche(){
-  		
+  	protected void speichereSonderwuensche() {
   		// Speichere Sonderwünsche (Prüfung in Control, da das Feld kundeModel private ist)
-  		this.grundrissControl.speichereSonderwuensche(checkboxenZuIntArray());
+  		this.grundrissControl.speichereSonderwuensche(checkboxenZuAnzahlSonderwuensche());
   	}
+  	
+  	
+	    // TODO: CSV-Export für Grundriss-Sonderwünsch implementieren.
+  	@Override
+  	protected void exportiereSonderwuenscheAlsCsv() {
+  	}
+  	
+  	
  }
 
 

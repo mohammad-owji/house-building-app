@@ -4,6 +4,7 @@ import java.util.Vector;
 
 import business.kunde.Sw;
 import gui.basis.BasisView;
+import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -187,6 +188,48 @@ public class AussenanlagenView extends BasisView {
     	// TODO
     }
     
+    public void updateSwInView(int[][] ausgewaehlteSw) {
+		// Alles zurücksetzen
+	    chckBxAbstellTerrasseEG.setSelected(false);
+	    chckBxVEAMarkiseEG.setSelected(false);
+	    chckBxVEAMarkiseDG.setSelected(false);
+	    chckBxEMarkiseEG.setSelected(false);
+	    chckBxEMarkiseDG.setSelected(false);
+	    chckBxEAGaragentor.setSelected(false);
+	    chckBxSTGaragentor.setSelected(false);
+	
+		// Checkboxen für vorkommende IDs ankreuzen
+	    if (ausgewaehlteSw == null) return;
+	    for (int[] sw : ausgewaehlteSw) {
+	    	if (sw == null || sw.length != 2) continue;
+	        switch (Sw.findeMitId(sw[0])) {
+	        	case ABSTELL_TERRASSE_EG:
+	        		chckBxAbstellTerrasseEG.setSelected(true);
+	        		break;
+	        	case VEA_MARKISE_EG:
+	        		chckBxVEAMarkiseEG.setSelected(true);
+	        		break;
+	        	case VEA_MARKISE_DG:
+	        		chckBxVEAMarkiseDG.setSelected(true);
+	        		break;
+	        	case E_MARKISE_EG:
+	        		chckBxEMarkiseEG.setSelected(true);
+	        		break;
+	        	case E_MARKISE_DG:
+	        		chckBxEMarkiseDG.setSelected(true);
+	        		break;
+	        	case EA_GARAGENTOR:
+	        		chckBxEAGaragentor.setSelected(true);
+	            case ST_GARAGENTOR:
+	        		chckBxSTGaragentor.setSelected(true);
+	        		break;
+	        	default:
+	        		System.out.println("Unbekannte Sonderwunsch-ID zu Aussenanlagen: " + sw[0]);
+	        		break;
+	        }
+		}
+    }
+    
     @Override
     public boolean[] holeIsSelectedFuerCheckboxen() {
     	return new boolean[] {
@@ -227,11 +270,17 @@ public class AussenanlagenView extends BasisView {
         return aussenanlagenSw;
     }
     
+    /*
+    @Override
+	public int[][] spinnerZu2DIntArray() {
+    	return null;
+    }*/
+    
     /** Gesamtpreis berechnen und anzeigen. Wird bereits von BasisView.btnBerechnen.onClick aufgerufen! */
     @Override
     protected void berechneUndZeigePreisSonderwuensche() {
-    	if (!aussenanlagenControl.pruefeKonstellationAussenanlagen(checkboxenZuIntArray()))
-    		return;
+    	if (!aussenanlagenControl.pruefeKonstellationSonderwuensche(checkboxenZuAnzahlSonderwuensche()))
+			return;
         
     	double preis = 0.0;
 
@@ -247,12 +296,65 @@ public class AussenanlagenView extends BasisView {
         txtGesamt.setText(String.format("%.2f", preis));
     }
     
-    /**
+    protected int[][] checkboxenZuAnzahlSonderwuensche() {
+    	Vector<int[]> v = new Vector<>();
+
+    	if (chckBxAbstellTerrasseEG.isSelected()) {
+    	    v.add(new int[]{ Sw.ABSTELL_TERRASSE_EG.id, 1 });
+    	}
+    	if (chckBxVEAMarkiseEG.isSelected()) {
+    	    v.add(new int[]{ Sw.VEA_MARKISE_EG.id, 1 });
+    	}
+    	if (chckBxVEAMarkiseDG.isSelected()) {
+    	    v.add(new int[]{ Sw.VEA_MARKISE_DG.id, 1 });
+    	}
+    	if (chckBxEAGaragentor.isSelected()) {
+    	    v.add(new int[]{ Sw.E_MARKISE_EG.id, 1 });
+    	}
+    	if (chckBxSTGaragentor.isSelected()) {
+    	    v.add(new int[]{ Sw.E_MARKISE_DG.id, 1 });
+    	}
+    	if (chckBxEMarkiseEG.isSelected()) {
+    	    v.add(new int[]{ Sw.EA_GARAGENTOR.id, 1 });
+    	}
+    	if (chckBxEMarkiseDG.isSelected()) {
+    	    v.add(new int[]{ Sw.ST_GARAGENTOR.id, 1 });
+    	}
+        
+        return getAlleTupel(v);
+    }
+    
+    protected int[][] getAlleTupel(Vector<int[]> v) {
+        int[][] result = new int[v.size()][];
+
+        for (int i = 0; i < v.size(); i++) {
+            result[i] = v.get(i);
+        }
+
+        return result;
+    }
+    
+    public void zeigeInfo(String titel, String nachricht) {
+		Alert a = new Alert(Alert.AlertType.INFORMATION);
+		a.setTitle(titel);
+		a.setHeaderText(null);
+		a.setContentText(nachricht);
+		a.showAndWait();
+	}
+  	
+  	/**
 	 * Wird von BasisView-Button "Speichern" aufgerufen.
 	 * Übergibt die Auswahl zum Speichern an Control.
 	 */
-    @Override
-    protected void speichereSonderwuensche() {
-    	aussenanlagenControl.speichereSonderwuensche(checkboxenZuIntArray());
-    }
+  	@Override
+  	protected void speichereSonderwuensche() {
+  		// Speichere Sonderwünsche (Prüfung in Control, da das Feld kundeModel private ist)
+  		this.aussenanlagenControl.speichereSonderwuensche(checkboxenZuAnzahlSonderwuensche());
+  	}
+    
+	@Override
+	protected void exportiereSonderwuenscheAlsCsv() {
+		int[][] daten = checkboxenZuAnzahlSonderwuensche();
+		aussenanlagenControl.exportiereSonderwuenscheAlsCsv(daten);
+	}
 }
