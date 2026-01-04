@@ -72,7 +72,7 @@ public class AussenanlagenControl {
                     " mit Anzahl: " + swMitAnzahl[1]);
         }
 
-        // Grundriss-Varianten haben alle Anzahl 0 oder 1
+        // Aussenanlagen-Varianten haben alle Anzahl 0 oder 1
         Vector<Integer> swOhneAnzahl = new Vector<Integer>();
         for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl)
             if (swMitAnzahl[1] == 1)
@@ -87,7 +87,6 @@ public class AussenanlagenControl {
 
         // Durch ausgewaehlteSwMitAnzahl iterieren
         for (int swId: swOhneAnzahl) {
-            System.out.println(Sw.findeMitId(swId));
             switch (Sw.findeMitId(swId)) { // Enum über id an Index 0 holen
                 case VEA_MARKISE_DG: // 9.3 nur wenn DG
                     if (!hausHatDG)
@@ -97,8 +96,6 @@ public class AussenanlagenControl {
                     if (!swOhneAnzahl.contains(Sw.VEA_MARKISE_EG.id))
                         text += "" + Sw.idZuText(Sw.E_MARKISE_EG) + " kann nicht ohne " +
                                 Sw.idZuText(Sw.VEA_MARKISE_EG) + " ausgewählt werden\n";
-                    if (!hausHatDG)
-                        text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden";
                     break;
                 case E_MARKISE_DG: // 9.5 nur wenn DG und 9.3
                     if (!hausHatDG || !swOhneAnzahl.contains(Sw.VEA_MARKISE_DG.id))
