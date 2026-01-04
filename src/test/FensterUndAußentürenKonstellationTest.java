@@ -90,10 +90,10 @@ public class FensterUndAußentürenKonstellationTest {
     @Test
     void testAnzahlNichtErlaubt() {
         int[][] ausgewaehlteSwMitAnzahl = {
-                {ER_EG, 999}   // viel zu hoch
+                {ER_EG, 1000}   // viel zu hoch
         };
         boolean result = fensterControl.pruefeKonstellationFensterAussentueren(ausgewaehlteSwMitAnzahl);
 
         Assertions.assertTrue(result, "Zu hohe Anzahl sollte später als ungültig erkannt werden");
-    }
+    }  
 }
