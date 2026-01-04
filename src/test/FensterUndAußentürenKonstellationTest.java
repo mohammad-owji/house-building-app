@@ -6,17 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import gui.fenster.FensterControl;
+import gui.fenster.FensterControl; 
 
-/**
- * JUnit-Tests für pruefeKonstellationHeizkoerper().
- * Gehört zu Task [3]: Heizkörper Sonderwünsche Preis berechnen / Konstellation prüfen.
- */
 public class FensterUndAußentürenKonstellationTest {
 
     private FensterControl fensterControl;
-
-    // IDs wie in HeizungControl
 
     private static final int STUEREN_TERRASSE	= 301;
 	private static final int STUEREN_DACHTERRASSE = 302;
