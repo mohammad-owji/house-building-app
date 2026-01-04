@@ -570,7 +570,7 @@ public final class KundeModel {
 	}
 
 	// Aktuellste Variante
-	public void speichereSonderwuenscheFuerKategorie(int[][] neueSwMitAnzahl, int kategorieId) throws Exception {
+	public void speichereSonderwuenscheFuerKategorie_valide(int[][] neueSwMitAnzahl, int kategorieId) throws Exception {
 		if (this.kunde == null) {
 			throw new Exception("Fehler: Kein Kunde ausgewählt.");
 		}

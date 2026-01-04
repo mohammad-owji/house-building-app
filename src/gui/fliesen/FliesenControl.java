@@ -10,8 +10,6 @@ import java.util.Vector;
 import business.kunde.KundeModel;
 import business.kunde.Sw;
 import business.kunde.SwKategorie;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
 
 /*
  * Klasse, welche das Fenster mit den Sonderwünschen zu den Fliesen kontrolliert.
@@ -103,7 +101,7 @@ public class FliesenControl {
          }
          
          try {
-             kundeModel.speichereSonderwuenscheFuerKategorie(
+             kundeModel.speichereSonderwuenscheFuerKategorie_valide(
             		 fliesenSwMitAnzahl,
                      SwKategorie.FLIESEN.id
              );

@@ -220,6 +220,7 @@ public class AussenanlagenView extends BasisView {
 	        		break;
 	        	case EA_GARAGENTOR:
 	        		chckBxEAGaragentor.setSelected(true);
+                    break;
 	            case ST_GARAGENTOR:
 	        		chckBxSTGaragentor.setSelected(true);
 	        		break;

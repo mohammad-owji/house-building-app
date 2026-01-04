@@ -84,7 +84,7 @@ public final class ParkettControl {
         }
 
         try {
-            this.kundeModel.speichereSonderwuenscheFuerKategorie(parkettSwMitAnzahl, SwKategorie.PARKETT.id);
+            this.kundeModel.speichereSonderwuenscheFuerKategorie_valide(parkettSwMitAnzahl, SwKategorie.PARKETT.id);
         } catch (Exception e) {
             // Fallback für alte Model-Methoden
             try {

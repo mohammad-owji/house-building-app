@@ -80,7 +80,7 @@ public class InnentuerenControl {
          }
          
          try {
-             kundeModel.speichereSonderwuenscheFuerKategorie(
+             kundeModel.speichereSonderwuenscheFuerKategorie_valide(
             		 innentuerenSwMitAnzahl,
                      SwKategorie.INNENTUEREN.id
              );

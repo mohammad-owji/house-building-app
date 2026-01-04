@@ -95,7 +95,7 @@ public final class FensterControl {
 		}
 
 		try {
-			kundeModel.speichereSonderwuenscheFuerKategorie(fensterSwMitAnzahl, SwKategorie.FENSTER_AUSSENTUEREN.id);
+			kundeModel.speichereSonderwuenscheFuerKategorie_valide(fensterSwMitAnzahl, SwKategorie.FENSTER_AUSSENTUEREN.id);
 		} catch (Exception e) {
 			System.out.println("Sonderwünsche zu Fenster und Aussentueren-Varianten konnten nicht gespeichert werden.");
 			e.printStackTrace();

@@ -27,48 +27,11 @@ public class AussenanlagenControl {
 	}
 	
 	public void leseAussenanlagenSonderwuensche() {
-		int[][] swAussenanlagen = kundeModel.gibAusgewaehlteSwMitAnzahlAusDb(SwKategorie.AUSSENANLAGEN.id);
+        int[][] swAussenanlagen = kundeModel.gibAusgewaehlteSwMitAnzahlAusDb(SwKategorie.AUSSENANLAGEN.id);
         if (swAussenanlagen != null)
             aussenanlagenView.updateSwInView(swAussenanlagen);
 	}
-	
-	@Deprecated
-	public void speichereSonderwuensche(int[] aussenanlagenSw) {
-		// Erst Konstellation prüfen
-        if (!pruefeKonstellationAussenanlagen(aussenanlagenSw)) {
-            // Konflikt -> nicht speichern
-            return;
-        }
 
-        try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
-            		aussenanlagenSw,
-                    SwKategorie.AUSSENANLAGEN.id
-            );
-        } catch (Exception e) {
-            System.out.println("Sonderwünsche zu Heizungen konnten nicht gespeichert werden.");
-            e.printStackTrace();
-        }
-	}
-	@Deprecated
-	public void speichereSonderwuensche(int[] aussenanlagenSw, int[][] aussenanlagenSwMitAnzahl) {
-		// Erst Konstellation prüfen
-        if (!pruefeKonstellationAussenanlagen(aussenanlagenSw, aussenanlagenSwMitAnzahl)) {
-            // Konflikt -> nicht speichern
-            return;
-        }
-
-        try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
-            		aussenanlagenSw,
-            		aussenanlagenSwMitAnzahl,
-                    SwKategorie.AUSSENANLAGEN.id
-            );
-        } catch (Exception e) {
-            System.out.println("Sonderwünsche zu Außenanlagen konnten nicht gespeichert werden.");
-            e.printStackTrace();
-        }
-	}
 	
 	// Aktuellse Version
 	public void speichereSonderwuensche(int[][] aussenanlagenSwMitAnzahl) {
@@ -79,7 +42,7 @@ public class AussenanlagenControl {
         }
         
         try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
+            kundeModel.speichereSonderwuenscheFuerKategorie_valide(
             		aussenanlagenSwMitAnzahl,
                     SwKategorie.AUSSENANLAGEN.id
             );
@@ -88,16 +51,7 @@ public class AussenanlagenControl {
             e.printStackTrace();
         }
 	}
-	
-	@Deprecated
-	public boolean pruefeKonstellationAussenanlagen(int[] ausgewaehlteSw) {
-		return true; // TODO
-	}
-	@Deprecated
-	public boolean pruefeKonstellationAussenanlagen(int[] ausgewaehlteSw, int[][] aussenanlagenSwMitAnzahl) {
-		return true; // TODO
-	}
-	
+
 	// Aktuellse Version
 	public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl){
 		/* 
@@ -106,7 +60,11 @@ public class AussenanlagenControl {
 		 * KundeModel.holeAusgewaehlteSwMitAnzahlAusDbOhneKategorie() die Auswahl der anderen
 		 * Kategorien.
 		 * - Prüfe, ob neue Auswahl mit der alten vereinbar ist und die Anzahlen erlaubt. 
-		 */ 
+		 */
+        // print a simple table header and rows for pairwise IDs
+        for (int i = 0; i < ausgewaehlteSwMitAnzahl.length; i++) {
+           System.out.println("We have one selected SW ID: " + ausgewaehlteSwMitAnzahl[i][0] + " with Anzahl: " + ausgewaehlteSwMitAnzahl[i][1]);
+        }
 		return true;
 	}
 	

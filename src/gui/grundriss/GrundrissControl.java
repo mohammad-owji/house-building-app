@@ -93,7 +93,7 @@ public final class GrundrissControl {
         }
         
         try {
-            kundeModel.speichereSonderwuenscheFuerKategorie(
+            kundeModel.speichereSonderwuenscheFuerKategorie_valide(
                     grundrissSwMitAnzahl,
                     SwKategorie.GRUNDRISS.id
             );
