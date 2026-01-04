@@ -310,16 +310,16 @@ public class AussenanlagenView extends BasisView {
     	    v.add(new int[]{ Sw.VEA_MARKISE_DG.id, 1 });
     	}
     	if (chckBxEAGaragentor.isSelected()) {
-    	    v.add(new int[]{ Sw.E_MARKISE_EG.id, 1 });
-    	}
-    	if (chckBxSTGaragentor.isSelected()) {
-    	    v.add(new int[]{ Sw.E_MARKISE_DG.id, 1 });
-    	}
-    	if (chckBxEMarkiseEG.isSelected()) {
     	    v.add(new int[]{ Sw.EA_GARAGENTOR.id, 1 });
     	}
-    	if (chckBxEMarkiseDG.isSelected()) {
+    	if (chckBxSTGaragentor.isSelected()) {
     	    v.add(new int[]{ Sw.ST_GARAGENTOR.id, 1 });
+    	}
+    	if (chckBxEMarkiseEG.isSelected()) {
+    	    v.add(new int[]{ Sw.E_MARKISE_EG.id, 1 });
+    	}
+    	if (chckBxEMarkiseDG.isSelected()) {
+    	    v.add(new int[]{ Sw.E_MARKISE_DG.id, 1 });
     	}
         
         return getAlleTupel(v);

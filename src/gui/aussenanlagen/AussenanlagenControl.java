@@ -2,6 +2,7 @@ package gui.aussenanlagen;
 
 import java.io.File;
 import java.io.FileWriter;
+import java.util.Vector;
 
 import business.kunde.KundeModel;
 import business.kunde.Sw;
@@ -52,20 +53,82 @@ public class AussenanlagenControl {
         }
 	}
 
-	// Aktuellse Version
+
 	public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl){
-		/* 
-		 * - Prüfe, ob ein Sw in ausgewaehlteSw und ausgewaehlteSwMitAnzahl doppelt vorkommt.
-		 * - Hole mit KundeModel.holeAusgewaehlteSwAusDbOhneKategorie() oder
-		 * KundeModel.holeAusgewaehlteSwMitAnzahlAusDbOhneKategorie() die Auswahl der anderen
-		 * Kategorien.
-		 * - Prüfe, ob neue Auswahl mit der alten vereinbar ist und die Anzahlen erlaubt. 
-		 */
-        // print a simple table header and rows for pairwise IDs
-        for (int i = 0; i < ausgewaehlteSwMitAnzahl.length; i++) {
-           System.out.println("We have one selected SW ID: " + ausgewaehlteSwMitAnzahl[i][0] + " with Anzahl: " + ausgewaehlteSwMitAnzahl[i][1]);
+        // Prüfe, ob DG vorhanden ist
+        boolean hausHatDG;
+        try {
+            hausHatDG = kundeModel.hatKundeDG();
+        } catch (Exception e) {
+            aussenanlagenView.zeigeKonfliktFenster("Fehler beim Prüfen des Haustyps",
+                    "Es konnte nicht herausgefunden werden, ob das Haus ein Dachgeschoss hat");
+            return false;
         }
-		return true;
+
+        String text = "";
+
+        for(int[] swMitAnzahl: ausgewaehlteSwMitAnzahl) {
+            System.out.println("Ausgewählter Sonderwunsch ID: " + swMitAnzahl[0] +
+                    " mit Anzahl: " + swMitAnzahl[1]);
+        }
+
+        // Grundriss-Varianten haben alle Anzahl 0 oder 1
+        Vector<Integer> swOhneAnzahl = new Vector<Integer>();
+        for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl)
+            if (swMitAnzahl[1] == 1)
+                swOhneAnzahl.add(swMitAnzahl[0]);
+
+        // 9.3 falls DG
+        // 9.4 falls 9.2
+        // 9.5 falls DG und 9.3
+        // 9.6 falls DG
+        // 9.7 falls DG und 9.6
+        // aus Trello > Backlog > "[Info] Konstellation an Sonderwünschen"
+
+        // Durch ausgewaehlteSwMitAnzahl iterieren
+        for (int swId: swOhneAnzahl) {
+            System.out.println(Sw.findeMitId(swId));
+            switch (Sw.findeMitId(swId)) { // Enum über id an Index 0 holen
+                case VEA_MARKISE_DG: // 9.3 nur wenn DG
+                    if (!hausHatDG)
+                        text += "" + Sw.idZuText(Sw.VEA_MARKISE_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+                    break;
+                case E_MARKISE_EG: // 9.4 nur wenn 9.2
+                    if (!swOhneAnzahl.contains(Sw.VEA_MARKISE_EG.id))
+                        text += "" + Sw.idZuText(Sw.E_MARKISE_EG) + " kann nicht ohne " +
+                                Sw.idZuText(Sw.VEA_MARKISE_EG) + " ausgewählt werden\n";
+                    if (!hausHatDG)
+                        text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+                    break;
+                case E_MARKISE_DG: // 9.5 nur wenn DG und 9.3
+                    if (!hausHatDG || !swOhneAnzahl.contains(Sw.VEA_MARKISE_DG.id))
+                        text += "" + Sw.idZuText(Sw.E_MARKISE_DG) + " kann nur mit Dachgeschoss und " +
+                                Sw.idZuText(Sw.VEA_MARKISE_DG) + " ausgewählt werden\n";
+                    break;
+                case EA_GARAGENTOR: // 9.6 nur wenn DG
+                    if (!hausHatDG)
+                        text += "" + Sw.idZuText(Sw.EA_GARAGENTOR) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+                    break;
+                case ST_GARAGENTOR: // 9.7 nur wenn DG und 9.6
+                    if (!hausHatDG || !swOhneAnzahl.contains(Sw.EA_GARAGENTOR.id))
+                        text += "" + Sw.idZuText(Sw.ST_GARAGENTOR) + " kann nur mit Dachgeschoss und " +
+                                Sw.idZuText(Sw.EA_GARAGENTOR) + " ausgewählt werden\n";
+                    break;
+                default:
+                    System.out.println("Sonderwunsch mit ID " + swId
+                            + " hat keinen Fall beim Prüfen der Konstellation (Aussenanlagen-Varianten)");
+                    break;
+            }
+        }
+
+        // Wenn mindestens ein Verstoß, zeige alle Verstöße und gebe false zurück
+        if (!text.isEmpty()) {
+            System.out.println("Konflikte bei Sonderwünschen zu Aussenanlagen-Varianten:\n" + text);
+            aussenanlagenView.zeigeKonfliktFenster("Konstellation nicht erlaubt", text);
+            return false;
+        }
+        System.out.println("Konstellation der Sonderwünsche zu Aussenanlagen-Varianten ist valide.");
+        return true;
 	}
 	
 	public void exportiereSonderwuenscheAlsCsv(int[][] aussenanlagenSwMitAnzahl) {
