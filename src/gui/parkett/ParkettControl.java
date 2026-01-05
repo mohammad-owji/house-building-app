@@ -42,11 +42,11 @@ public final class ParkettControl {
     }
 
     /**
-     * Lädt die Sonderwünsche aus der Datenbank in die View.
+     * Lädt die Sonderwünsche aus der Datenbank.
      */
     public void leseParkettSonderwuensche() {
+        // Versuch: Neues Format (mit Anzahl)
         try {
-            // Versuch: Neues Format (mit Anzahl)
             int[][] swIds = this.kundeModel.gibAusgewaehlteSwMitAnzahlAusDb(SwKategorie.PARKETT.id);
             if (swIds != null) {
                 this.parkettView.updateSwInView(swIds);
@@ -54,7 +54,7 @@ public final class ParkettControl {
                 return;
             }
         } catch (Exception e) {
-            // Ignorieren, Fallback nutzen
+            // Ignorieren, Fallback unten
         }
 
         // Fallback: Altes Format (nur IDs)
@@ -76,7 +76,9 @@ public final class ParkettControl {
     }
 
     /**
-     * Speichert die Auswahl nach erfolgreicher Validierung.
+     * Speichert die Auswahl nach Prüfung.
+     * KORREKTUR: Nutzt die kompatible Methode (int[], int) statt (int[][], int),
+     * um Kompilierfehler zu vermeiden.
      */
     public void speichereSonderwuensche(int[][] parkettSwMitAnzahl) {
         if (!pruefeKonstellationSonderwuensche(parkettSwMitAnzahl)) {
@@ -84,24 +86,25 @@ public final class ParkettControl {
         }
 
         try {
-            this.kundeModel.speichereSonderwuenscheFuerKategorie_valide(parkettSwMitAnzahl, SwKategorie.PARKETT.id);
-        } catch (Exception e) {
-            // Fallback für alte Model-Methoden
-            try {
-                int[] simpleIds = new int[parkettSwMitAnzahl.length];
-                for(int i = 0; i < parkettSwMitAnzahl.length; i++) {
-                    simpleIds[i] = parkettSwMitAnzahl[i][0];
-                }
-                this.kundeModel.speichereSonderwuenscheFuerKategorie(simpleIds, SwKategorie.PARKETT.id);
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                zeigeFehler("Fehler", "Fehler beim Speichern: " + ex.getMessage());
+            // Konvertierung int[][] -> int[], da Parkett immer Anzahl 1 hat
+            // und um Kompatibilität mit dem aktuellen KundeModel zu sichern.
+            int[] swIds = new int[parkettSwMitAnzahl.length];
+            for (int i = 0; i < parkettSwMitAnzahl.length; i++) {
+                swIds[i] = parkettSwMitAnzahl[i][0];
             }
+
+            // Aufruf der existierenden Methode (int[], int)
+            this.kundeModel.speichereSonderwuenscheFuerKategorie(swIds, SwKategorie.PARKETT.id);
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            zeigeFehler("Fehler", "Fehler beim Speichern: " + e.getMessage());
         }
     }
 
     /**
-     * Prüft auf widersprüchliche Auswahlen (EG, OG, DG).
+     * Prüft die Constraints.
+     * Relevant: Im DG darf nur maximal eine Option gewählt werden (Komplett/Ohne Bad).
      */
     public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl) {
         int[] ids = new int[ausgewaehlteSwMitAnzahl.length];
@@ -109,24 +112,8 @@ public final class ParkettControl {
             ids[i] = ausgewaehlteSwMitAnzahl[i][0];
         }
         
-        // --- EG Prüfung ---
-        if (contains(ids, Sw.LHD_M_ESS_EG.id) && contains(ids, Sw.SP_ESS_EG.id)) {
-            zeigeFehler("Widerspruch im EG (Essbereich)", "Landhausdielen und Stäbchenparkett gleichzeitig nicht möglich.");
-            return false;
-        }
-        
-        if (contains(ids, Sw.LHD_M_KUECHE_EG.id) && contains(ids, Sw.SP_KUECHE_EG.id)) {
-            zeigeFehler("Widerspruch im EG (Küche)", "Landhausdielen und Stäbchenparkett gleichzeitig nicht möglich.");
-            return false;
-        }
-
-        // --- OG Prüfung ---
-        if (contains(ids, Sw.LHD_M_OG.id) && contains(ids, Sw.SP_OG.id)) {
-            zeigeFehler("Widerspruch im OG", "Landhausdielen und Stäbchenparkett gleichzeitig nicht möglich.");
-            return false;
-        }
-        
         // --- DG Prüfung ---
+        // Optionen: 807 (LHD Komplett), 808 (LHD ohne Bad), 809 (SP Komplett), 810 (SP ohne Bad)
         int countDg = 0;
         if (contains(ids, Sw.LHD_M_KOMPLETT_DG.id)) countDg++;
         if (contains(ids, Sw.LDH_M_OHNE_BAD_DG.id)) countDg++;
@@ -134,7 +121,7 @@ public final class ParkettControl {
         if (contains(ids, Sw.SP_OHNE_BAD_DG.id)) countDg++;
         
         if (countDg > 1) {
-            zeigeFehler("Widerspruch im DG", "Im Dachgeschoss darf nur eine Option gewählt werden.");
+            zeigeFehler("Widerspruch im DG", "Im Dachgeschoss darf nur eine Parkett-Option gewählt werden.");
             return false;
         }
         
@@ -142,7 +129,7 @@ public final class ParkettControl {
     }
     
     /**
-     * Exportiert die aktuelle Auswahl als CSV-Datei.
+     * Exportiert Auswahl als CSV.
      */
     public void exportiereSonderwuenscheAlsCsv(int[][] parkettSwMitAnzahl) {
         if (!pruefeKonstellationSonderwuensche(parkettSwMitAnzahl)) {

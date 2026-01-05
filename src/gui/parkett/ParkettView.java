@@ -11,13 +11,13 @@ import java.util.ArrayList;
 import java.util.Vector;
 
 /**
- * View für die Parkett-Optionen.
+ * View für Parkett-Optionen.
  */
 public class ParkettView extends BasisView {
 
     private ParkettControl parkettControl;
 
-    // --- GUI-Elemente ---
+    // --- GUI Elemente ---
     private Label lblLhdEssEg = new Label(Sw.LHD_M_ESS_EG.bes);
     private TextField txtPreisLhdEssEg = new TextField();
     private Label lblLhdEssEgEuro = new Label("Euro");
@@ -106,7 +106,7 @@ public class ParkettView extends BasisView {
             chckBxLhdDgKomplett, chckBxLhdDgOhneBad, chckBxSpDgKomplett, chckBxSpDgOhneBad
         };
         
-        // Mapping für einfachere Verarbeitung
+        // UserData Mapping
         chckBxLhdEssEg.setUserData(Sw.LHD_M_ESS_EG);
         chckBxLhdKuecheEg.setUserData(Sw.LHD_M_KUECHE_EG);
         chckBxSpEssEg.setUserData(Sw.SP_ESS_EG);
@@ -192,7 +192,7 @@ public class ParkettView extends BasisView {
     }
 
     /**
-     * Berechnet den Gesamtpreis und zeigt ihn an, sofern valide.
+     * Berechnet Summe, sofern Konstellation gültig.
      */
     @Override
     public void berechneUndZeigePreisSonderwuensche() {
