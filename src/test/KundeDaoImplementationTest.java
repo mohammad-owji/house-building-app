@@ -11,23 +11,46 @@ import java.sql.SQLException;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import business.kunde.DatabaseConnection;
 import business.kunde.Kunde;
 import business.kunde.KundeDaoImplementation;
 import business.kunde.KundeModel;
+import business.kunde.SonderwuenscheDAOImplementation;
 
 class KundeDaoImplementationTest {
-
-	// Datenbank Verbindung fürs Testen herstellen
+	
 	static Connection con = business.kunde.DatabaseConnection.getInstance().getConnection();
+	
+	private KundeDaoImplementation kundeDAO;
+	
+	// Fuer den Test benoetigten Variablen
+	private final int HAUS_NUMMER = 22;
+	private final String VORNAME = "Max";
+	private final String NACHNAME = "Mustermann";
+	private final String TELEFONNUMMER = "0123456789";
+	private final String EMAIL = "max@mustermann.com";
+	
+	@BeforeEach
+	public void setUp() throws Exception {
+		kundeDAO = new KundeDaoImplementation();
 
-	// Daten in Kunden Löschen nach jeden Test
-	@AfterEach
-	void clearTable() throws SQLException {
-		con.createStatement().execute("DELETE FROM Kunde");
+		// AutoCommit aktivieren
+		con.setAutoCommit(true);
+		
+		if (kundeDAO.istHausnummerBesetzt(HAUS_NUMMER)){
+			int kundeID = kundeDAO.findByHausnummer(HAUS_NUMMER).getIdKunde();
+			// Test Daten löschen
+			try {
+				System.out.println("Loesche Kunde mit der KundeID " + kundeID);
+				kundeDAO.deleteKunde(kundeID);
+			} catch (SQLException ignored) {
+			}
+		}
 	}
-
+	
 	// Verbindung zur Datenbank trennen
 	@AfterAll
 	static void tearDown() throws SQLException {
@@ -40,14 +63,7 @@ class KundeDaoImplementationTest {
 	@Test
 	void testAddKundeErfolgreich() throws SQLException {
 
-		// TestVariablen
-		int hausNummer = 2;
-		String vorname = "Max";
-		String nachname = "Mustermann";
-		String telefonNummer = "0123456789";
-		String eMail = "max@mustermann.com";
-
-		Kunde kunde = new Kunde(hausNummer, vorname, nachname, telefonNummer, eMail);
+		Kunde kunde = new Kunde(HAUS_NUMMER, VORNAME, NACHNAME, TELEFONNUMMER, EMAIL);
 
 		KundeDaoImplementation kundeDAO = new KundeDaoImplementation();
 		kundeDAO.add(kunde);
@@ -55,16 +71,16 @@ class KundeDaoImplementationTest {
 		// Kunden mit der Hausnummer aus der Datenbank Kunden Tabelle aufgreifen
 		// Platzhalter ? mit Hausnummer ersetzen
 		PreparedStatement ps = con.prepareStatement("SELECT * FROM Kunde WHERE Haus_Hausnr = ?");
-		ps.setInt(1, hausNummer);
+		ps.setInt(1, HAUS_NUMMER);
 		ResultSet rs = ps.executeQuery();
 
 		// Es existiert ein Kunde mit der uebergebenden Hausnummer
 		// Nun die Daten vergleichen
 		assertTrue(rs.next(), "Kunde sollte in der DB existieren.");
-		assertEquals(vorname, rs.getString("Vorname"));
-		assertEquals(nachname, rs.getString("Nachname"));
-		assertEquals(telefonNummer, rs.getString("Telefon"));
-		assertEquals(eMail, rs.getString("email"));
+		assertEquals(VORNAME, rs.getString("Vorname"));
+		assertEquals(NACHNAME, rs.getString("Nachname"));
+		assertEquals(TELEFONNUMMER, rs.getString("Telefon"));
+		assertEquals(EMAIL, rs.getString("email"));
 		rs.close();
 		ps.close();
 
@@ -74,26 +90,20 @@ class KundeDaoImplementationTest {
 	// Leer sind und es dann dementprechend einen SQLException "wirft"
 	@Test
 	void testAddKundeLeereDaten() throws SQLException {
-		// TestVariablen
-		int hausNummer = 5;
-		String vorname = "Max";
-		String nachname = "Mustermann";
-		String telefonNummer = "0123456789";
-		String eMail = "max@mustermann.com";
 
 		KundeModel kundeModel = KundeModel.getInstance();
 
-		Kunde kunde = new Kunde(0, vorname, nachname, telefonNummer, eMail);
-		Kunde kunde2 = new Kunde(hausNummer, "", nachname, telefonNummer, eMail);
+		Kunde kunde = new Kunde(0, VORNAME, NACHNAME, TELEFONNUMMER, EMAIL);
+		Kunde kunde2 = new Kunde(HAUS_NUMMER, "", NACHNAME, TELEFONNUMMER, EMAIL);
 
 		assertFalse(kundeModel.isValidCustomer(kunde, false), "Kunde sollte ungültig sein");
 		assertFalse(kundeModel.isValidCustomer(kunde2, false), "Kunde sollte ungültig sein");
 
 		// Weitere Leere Dateneingabe Tests
 		/*
-		 * Kunde kunde3 = new Kunde(hausNummer, vorname, "", telefonNummer, eMail);
-		 * Kunde kunde4 = new Kunde(hausNummer, vorname, nachname, "", eMail); Kunde
-		 * kunde5 = new Kunde(0, vorname, nachname, telefonNummer, "");
+		 * Kunde kunde3 = new Kunde(HAUS_NUMMER, VORNAME, "", TELEFONNUMMER, EMAIL);
+		 * Kunde kunde4 = new Kunde(HAUS_NUMMER, VORNAME, NACHNAME, "", EMAIL);
+		 * kunde5 = new Kunde(0, vorname, nachname, TELEFONNUMMER, "");
 		 * 
 		 * assertFalse(kundeModel.isValidCustomer(kunde3),
 		 * "Kunde sollte ungültig sein");
@@ -108,22 +118,15 @@ class KundeDaoImplementationTest {
 	// quasi ob die Hausnummer schon besetzt ist.
 	@Test
 	void testAddKundeHausnummerDopplung() throws SQLException {
-		// Kunde1
-		// TestVariablen
-		int hausNummer1 = 1;
-		String vorname1 = "Max";
-		String nachname1 = "Mustermann";
-		String telefonNummer1 = "0123456789";
-		String eMail1 = "max@mustermann.com";
 
-		Kunde kunde1 = new Kunde(hausNummer1, vorname1, nachname1, telefonNummer1, eMail1);
+		Kunde kunde1 = new Kunde(HAUS_NUMMER, VORNAME, NACHNAME, TELEFONNUMMER, EMAIL);
 
 		KundeDaoImplementation kundeDAO = new KundeDaoImplementation();
 		kundeDAO.add(kunde1);
 
 		// Kunde2
 		// TestVariablen
-		int hausNummer2 = 1;
+		int hausNummer2 = HAUS_NUMMER;
 		String vorname2 = "Erika";
 		String nachname2 = "Mustermann";
 		String telefonNummer2 = "0123456789";
