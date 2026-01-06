@@ -1,6 +1,8 @@
 package test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,19 +19,13 @@ class NeueKundenDatenAendernLoeschenTest {
 
 	static Connection con = business.kunde.DatabaseConnection.getInstance().getConnection();
 
-	// Daten in Kunden Löschen nach jeden Test //
-
-	/*
-	 * @AfterEach void clearTable() throws SQLException{
-	 * con.createStatement().execute("DELETE FROM Kunde"); }
-	 */
-
 	// Verbindung zur Datenbank trennen
 	@AfterAll
 	static void tearDown() throws SQLException {
 		con.close();
 	}
-
+	
+	
 	/*
 	 * Hier wird getestet ob die Kundendaten Vorname, Nachname, E-Mail und
 	 * Telefonnummer sich aendern. Zuerst wird ein Kunde angelegt und die Daten
@@ -80,6 +76,15 @@ class NeueKundenDatenAendernLoeschenTest {
 		PreparedStatement ps = con.prepareStatement("SELECT * FROM Kunde WHERE Haus_Hausnr = ?");
 		ps.setInt(1, hausNummer);
 		ResultSet rs = ps.executeQuery();
+			
+		// Nun die Daten vergleichen
+		assertTrue(rs.next(), "Kunde sollte in der DB existieren.");
+		assertEquals(neuVorname, rs.getString("Vorname"));
+		assertEquals(neuNachname, rs.getString("Nachname"));
+		assertEquals(neuTelefonNummer, rs.getString("Telefon"));
+		assertEquals(neueMail, rs.getString("email"));
+		rs.close();
+		ps.close();
 
 	}
 }
