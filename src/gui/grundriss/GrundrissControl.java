@@ -154,21 +154,21 @@ public final class GrundrissControl {
 					// Pruefe, ob 2.1 vorhanden
 					if (!swOhneAnzahl.contains(Sw.WAND_KUECHE.id))
 						text += "" + Sw.idZuText(Sw.TUER_KUECHE) + " kann nicht ohne " +
-								Sw.idZuText(Sw.WAND_KUECHE) + "ausgewählt werden\n";
+								Sw.idZuText(Sw.WAND_KUECHE) + " ausgewählt werden\n";
 					break;
 				case TREPPENRAUM_DG: // 2.4 nur wenn DG
 					if (!hausHatDG)
-						text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+						text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden\n";
 					break;
 				case VORRICHTUNG_BAD_DG: // 2.5 nur wenn DG
 					if (!hausHatDG)
-						text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+						text += "" + Sw.idZuText(Sw.VORRICHTUNG_BAD_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden\n";
 					break;
 				case AUSFUEHRUNG_BAD_DG: // 2.6 nur wenn 2.5
 					// Pruefe, ob 2.5 vorhanden
 					if (!swOhneAnzahl.contains(Sw.VORRICHTUNG_BAD_DG.id))
 						text += "" + Sw.idZuText(Sw.AUSFUEHRUNG_BAD_DG) + " kann nicht ohne " +
-								Sw.idZuText(Sw.VORRICHTUNG_BAD_DG) + "ausgewählt werden\n";
+								Sw.idZuText(Sw.VORRICHTUNG_BAD_DG) + " ausgewählt werden\n";
 					break;
 				default:
 					System.out.println("Sonderwunsch mit ID " + swId
