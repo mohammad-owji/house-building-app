@@ -165,21 +165,21 @@ public class FliesenControl {
  					// Prüefe, ob 7.2 vorhanden
  					if (swOhneAnzahl.contains(Sw.F_BAD_OG_OHNE.id))
  						text += "" + Sw.idZuText(Sw.F_BAD_OG_GROSS) + " kann nicht mit " +
- 								Sw.idZuText(Sw.F_BAD_OG_OHNE) + "ausgewählt werden\n";
+ 								Sw.idZuText(Sw.F_BAD_OG_OHNE) + " ausgewählt werden\n";
  					break;
  				case F_BAD_DG: // 7.5 nur wenn DG und 2.6
  					if (!hausHatDG)
- 						text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+ 						text += "" + Sw.idZuText(Sw.TREPPENRAUM_DG) + " kann nicht ohne Dachgeschoss ausgewählt werden\n";
  					// Prüefe, ob 2.6 vorhanden
  					if (!swOhneAnzahl.contains(Sw.AUSFUEHRUNG_BAD_DG.id))
  						text += "" + Sw.idZuText(Sw.F_BAD_DG) + " kann nicht ohne " +
- 								Sw.idZuText(Sw.AUSFUEHRUNG_BAD_DG) + "ausgewählt werden\n";
+ 								Sw.idZuText(Sw.AUSFUEHRUNG_BAD_DG) + " ausgewählt werden\n";
  					break;
  				case F_BAD_DG_GROSS: // 7.6 nur wenn 7.5
  					// Pruefe, ob 7.5 vorhanden
  					if (!swOhneAnzahl.contains(Sw.F_BAD_DG.id))
  						text += "" + Sw.idZuText(Sw.F_BAD_DG_GROSS) + " kann nicht ohne " +
- 								Sw.idZuText(Sw.F_BAD_DG) + "ausgewählt werden\n";
+ 								Sw.idZuText(Sw.F_BAD_DG) + " ausgewählt werden\n";
  					break;
  				default:
  					System.out.println("Sonderwunsch mit ID " + swId
