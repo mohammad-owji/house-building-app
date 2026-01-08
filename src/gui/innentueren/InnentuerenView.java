@@ -72,6 +72,24 @@ public class InnentuerenView extends BasisView {
 		getGridPaneSonderwunsch().add(getSpinHolztuerGarage(), column++, row);
 		row++;
 		column = 0;
+
+		initAenderungsListener();
+
+	}
+
+	private void initAenderungsListener() {
+
+		spinKlarglasTuerInnen.valueProperty().addListener((obs, alt, neu) -> {
+			markAsChanged();
+		});
+
+		spinMilchglasTuerInnen.valueProperty().addListener((obs, alt, neu) -> {
+			markAsChanged();
+		});
+
+		spinHolztuerGarage.valueProperty().addListener((obs, alt, neu) -> {
+			markAsChanged();
+		});
 	}
 
 	public void oeffneInnentuerenView() {
@@ -130,6 +148,7 @@ public class InnentuerenView extends BasisView {
 		// TODO
 	}
 
+//f
 	@Override
 	protected void speichereSonderwuensche() {
 		innentuerenControl.speichereSonderwuensche(checkboxenZuAnzahlSonderwuensche());
@@ -154,9 +173,9 @@ public class InnentuerenView extends BasisView {
 
 	@Override
 	protected void exportiereSonderwuenscheAlsCsv() {
-		
+
 		int[][] daten = checkboxenZuAnzahlSonderwuensche();
-	    innentuerenControl.exportiereSonderwuenscheAlsCsv(daten);
+		innentuerenControl.exportiereSonderwuenscheAlsCsv(daten);
 	}
 
 	@Override
