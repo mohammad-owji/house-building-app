@@ -336,7 +336,7 @@ public class FensterView extends BasisView {
 
 	@Override
 	protected void berechneUndZeigePreisSonderwuensche() {
-		// Konstellationsprüfung kommt später (Prio [5])
+		if(!fensterControl.pruefeKonstellationSonderwuensche(checkboxenZuAnzahlSonderwuensche())) return;
 
 		double preis = 0.0;
 
@@ -399,6 +399,7 @@ public class FensterView extends BasisView {
 
 		return getAlleTupel(v);
 	}
+
 
 	protected int[][] getAlleTupel(Vector<int[]> v) {
 		int[][] result = new int[v.size()][];
