@@ -4,6 +4,7 @@ import java.util.Vector;
 
 import business.kunde.Sw;
 import gui.basis.BasisView;
+import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -99,15 +100,31 @@ public class SanitaerinstallationView extends BasisView {
 
 	@Override
 	protected void exportiereSonderwuenscheAlsCsv() {
-		// TODO Auto-generated method stub
-
+	    int[][] daten = checkboxenZuAnzahlSonderwuensche();
+	    sanitaerControl.exportiereSonderwuenscheAlsCsv(daten);
 	}
+
 
 	@Override
 	protected void berechneUndZeigePreisSonderwuensche() {
-		// TODO Auto-generated method stub
+	    if (!sanitaerControl.pruefeKonstellationSonderwuensche(
+	            checkboxenZuAnzahlSonderwuensche()))
+	        return;
 
+	    double preis = 0.0;
+
+	    if (chckBxWaschbeckenOGGross.isSelected())
+	        preis += Sw.WASCHBECKEN_OG_GROSS.preis;
+	    if (chckBxWaschbeckenDGGross.isSelected())
+	        preis += Sw.WASCHBECKEN_DG_GROSS.preis;
+	    if (chckBxDuscheOGTief.isSelected())
+	        preis += Sw.DUSCHE_OG_TIEF.preis;
+	    if (chckBxDuscheDGTief.isSelected())
+	        preis += Sw.DUSCHE_DG_TIEF.preis;
+
+	    txtGesamt.setText(String.format("%.2f", preis));
 	}
+
 
 	@Override
 	protected void speichereSonderwuensche() {
@@ -167,6 +184,14 @@ public class SanitaerinstallationView extends BasisView {
 			}
 		}
 	}
+	
+	public void zeigeInfo(String titel, String nachricht) {
+		Alert a = new Alert(Alert.AlertType.INFORMATION);
+		a.setTitle(titel);
+		a.setHeaderText(null);
+		a.setContentText(nachricht);
+		a.showAndWait();
+	}
 
 	@Deprecated
 	@Override
@@ -175,17 +200,34 @@ public class SanitaerinstallationView extends BasisView {
 		return null;
 	}
 
-	@Deprecated
 	@Override
 	protected int[][] checkboxenZuAnzahlSonderwuensche() {
-		// TODO Auto-generated method stub
-		return null;
+	    Vector<int[]> v = new Vector<>();
+
+	    if (chckBxWaschbeckenOGGross.isSelected())
+	        v.add(new int[]{ Sw.WASCHBECKEN_OG_GROSS.id, 1 });
+
+	    if (chckBxWaschbeckenDGGross.isSelected())
+	        v.add(new int[]{ Sw.WASCHBECKEN_DG_GROSS.id, 1 });
+
+	    if (chckBxDuscheOGTief.isSelected())
+	        v.add(new int[]{ Sw.DUSCHE_OG_TIEF.id, 1 });
+
+	    if (chckBxDuscheDGTief.isSelected())
+	        v.add(new int[]{ Sw.DUSCHE_DG_TIEF.id, 1 });
+
+	    return getAlleTupel(v);
 	}
+
 
 	@Override
 	protected int[][] getAlleTupel(Vector<int[]> v) {
-		// TODO Auto-generated method stub
-		return null;
+	    int[][] result = new int[v.size()][];
+	    for (int i = 0; i < v.size(); i++) {
+	        result[i] = v.get(i);
+	    }
+	    return result;
 	}
+
 
 }
