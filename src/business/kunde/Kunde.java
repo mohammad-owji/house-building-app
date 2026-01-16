@@ -103,4 +103,22 @@ public class Kunde {
 		return email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 	}
 
+	public boolean isNameValid() {
+		// nur Buchstaben erlaubt
+		if (vorname == null) {
+			return false;
+		}
+
+		return vorname.matches("^[A-Za-zäöüÄÖÜß]+$");
+	}
+
+	public boolean isNachanameValid() {
+		// nur Buchstaben erlaubt
+		if (nachname == null) {
+			return false;
+		}
+
+		return nachname.matches("^[A-Za-zäöüÄÖÜß]+$");
+	}
+
 }

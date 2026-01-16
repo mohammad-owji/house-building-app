@@ -160,12 +160,12 @@ public final class KundeModel {
 			return false;
 		}
 		// Validate first name
-		if (isNullOrEmpty(kunde.getVorname())) {
+		if (!kunde.isNameValid()) {
 			System.err.println("❌ Validation failed: First name is missing.");
 			return false;
 		}
 		// Validate last name
-		if (isNullOrEmpty(kunde.getNachname())) {
+		if (!kunde.isNachanameValid()) {
 			System.err.println("❌ Validation failed: Last name is missing.");
 			return false;
 		}
