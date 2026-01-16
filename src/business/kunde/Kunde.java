@@ -90,7 +90,7 @@ public class Kunde {
 			return false;
 		}
 
-		return telefonnummer.matches("^\\+?[0-9 ]{7,15}$");
+		return telefonnummer.matches("(0|\\+)\\d{7,15}");
 	}
 
 	public boolean isEmailValid() {

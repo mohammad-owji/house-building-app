@@ -170,16 +170,17 @@ public final class KundeModel {
 			return false;
 		}
 		// Validate phone number (only digits)
-		if (isNullOrEmpty(kunde.getTelefonnummer()) || !kunde.getTelefonnummer().matches("\\d+")) {
+		if (!kunde.isTelefonnummerValid()) {
 			System.err.println("❌ Validation failed: Invalid phone number.");
 			return false;
 		}
-		// Validate email format (simple check)
-		if (isNullOrEmpty(kunde.getEmail()) || !kunde.getEmail().contains("@")) {
+
+		if (!kunde.isEmailValid()) {
 			System.err.println("❌ Validation failed: Invalid email address.");
 			return false;
 		}
 
+		// Check if house number is already taken for new customers
 		boolean hausnummerBesetzt = kundeDAO.istHausnummerBesetzt(kunde.getHausnummer());
 
 		if (!isUpdate && hausnummerBesetzt) {
