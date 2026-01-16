@@ -3,6 +3,7 @@ package gui.fenster;
 import java.io.File;
 import java.io.FileWriter;
 import java.util.Arrays;
+import java.util.Vector;
 
 import business.kunde.KundeModel;
 import business.kunde.Sw;
@@ -38,58 +39,10 @@ public final class FensterControl {
 		}
 	}
 
-	@Deprecated
-	public void speichereSonderwuensche(int[] fensterSw) {
-		int[] ausgewaehlteSw = this.kundeModel.gibAusgewaehlteSwAusDb();
-		if (ausgewaehlteSw == null) {
-			ausgewaehlteSw = new int[0];
-		}
-
-		// Sonderwuensche zu Fenstern und Außentueren aus der alten Auswahl entfernen
-		// Fenster-Bereich: 300–399
-		ausgewaehlteSw = Arrays.stream(ausgewaehlteSw).filter(sw -> sw < 300 || sw >= 400).toArray();
-
-		// mit neuer Auswahl zusammenführen
-		int[] zuPruefendeSwKonstellation = new int[ausgewaehlteSw.length + fensterSw.length];
-		for (int i = 0; i < ausgewaehlteSw.length; i++) {
-			zuPruefendeSwKonstellation[i] = ausgewaehlteSw[i];
-		}
-		for (int i = 0; i < fensterSw.length; i++) {
-			zuPruefendeSwKonstellation[ausgewaehlteSw.length + i] = fensterSw[i];
-		}
-
-		// Konstellation pruefen (Logik kommt später, hier immer true)
-		if (this.pruefeKonstellationFensterAussentueren(zuPruefendeSwKonstellation)) {
-			try {
-				this.kundeModel.updateAusgewaehlteSw(zuPruefendeSwKonstellation);
-			} catch (Exception exc) {
-				System.out.println("Neue Auswahl an Sonderwuenschen zu Fenstern und Außentueren "
-						+ "konnte nicht gespeichert werden");
-			}
-		}
-	}
-
-	@Deprecated
-	public void speichereSonderwuensche(int[] fensterSw, int[][] fensterSwMitAnzahl) {
-		// Erst Konstellation prüfen
-		if (!pruefeKonstellationFensterAussentueren(fensterSw, fensterSwMitAnzahl)) {
-			// Konflikt -> nicht speichern
-			return;
-		}
-
-		try {
-			kundeModel.speichereSonderwuenscheFuerKategorie(fensterSw, fensterSwMitAnzahl,
-					SwKategorie.FENSTER_AUSSENTUEREN.id);
-		} catch (Exception e) {
-			System.out.println("Sonderwünsche zu Heizungen konnten nicht gespeichert werden.");
-			e.printStackTrace();
-		}
-	}
-
 	// Aktuellste Version
 	public void speichereSonderwuensche(int[][] fensterSwMitAnzahl) {
 		// Erst Konstellation prüfen
-		if (!pruefeKonstellationFensterAussentueren(fensterSwMitAnzahl)) {
+		if (!pruefeKonstellationSonderwuensche(fensterSwMitAnzahl)) {
 			// Konflikt -> nicht speichern
 			return;
 		}
@@ -102,29 +55,67 @@ public final class FensterControl {
 		}
 	}
 
-	@Deprecated
-	public boolean pruefeKonstellationFensterAussentueren(int[] ids) {
-		return true;
-	}
+    public boolean pruefeKonstellationSonderwuensche(int[][] ausgewaehlteSwMitAnzahl){
+        // Prüfe, ob DG vorhanden ist
+        boolean hausHatDG;
+        try {
+            hausHatDG = kundeModel.hatKundeDG();
+        } catch (Exception e) {
+            fensterView.zeigeKonfliktFenster("Fehler beim Prüfen des Haustyps",
+                    "Es konnte nicht herausgefunden werden, ob das Haus ein Dachgeschoss hat");
+            return false;
+        }
 
-	@Deprecated
-	public boolean pruefeKonstellationFensterAussentueren(int[] ausgewaehlteSw, int[][] ausgewaehlteSwMitAnzahl) {
-		return true; // TODO
-	}
+        String text = "";
 
-	// Aktuellste Version
-	public boolean pruefeKonstellationFensterAussentueren(int[][] ausgewaehlteSwMitAnzahl) {
-		/*
-		 * - Prüfe, ob ein Sw in ausgewaehlteSw und ausgewaehlteSwMitAnzahl doppelt
-		 * vorkommt. - Hole mit KundeModel.holeAusgewaehlteSwAusDbOhneKategorie() oder
-		 * KundeModel.holeAusgewaehlteSwMitAnzahlAusDbOhneKategorie() die Auswahl der
-		 * anderen Kategorien. - Prüfe, ob neue Auswahl mit der alten vereinbar ist und
-		 * die Anzahlen erlaubt.
-		 */
-		return true;
-	}
+        // Aussenanlagen-Varianten haben alle Anzahl 0 oder 1
+        Vector<Integer> swOhneAnzahl = new Vector<Integer>();
+        for (int[] swMitAnzahl: ausgewaehlteSwMitAnzahl)
+            if (swMitAnzahl[1] == 1)
+                swOhneAnzahl.add(swMitAnzahl[0]);
 
-	public static String erstelleCsvInhaltFenster(int[][] fensterSwMitAnzahl) {
+        // 3.2 falls DG
+        // 3.7 falls 3.4
+        // 3.8 falls 3.5
+        // 3.9 falls 3.6
+        // aus Trello > Backlog > "[Info] Konstellation an Sonderwünschen"
+
+        // Durch ausgewaehlteSwMitAnzahl iterieren
+        for (int swId: swOhneAnzahl) {
+            switch (Sw.findeMitId(swId)) { // Enum über id an Index 0 holen
+                case STUEREN_DACHTERRASSE: // 3.2 nur wenn DG
+                    if (!hausHatDG)
+                        text += "" + Sw.idZuText(Sw.STUEREN_DACHTERRASSE) + " kann nicht ohne Dachgeschoss ausgewählt werden";
+                    break;
+                case ER_EG: // 3.7 nur wenn 3.4
+                    if (!swOhneAnzahl.contains(Sw.VEAR_EG.id))
+                        text += "" + Sw.idZuText(Sw.ER_EG) + " kann nur mit " +
+                                Sw.idZuText(Sw.VEAR_EG) + " ausgewählt werden\n";
+                    break;
+                case ER_OG: // 3.8 nur wenn 3.5
+                    if (!swOhneAnzahl.contains(Sw.VEAR_OG.id))
+                        text += "" + Sw.idZuText(Sw.ER_OG) + " kann nur mit " +
+                                Sw.idZuText(Sw.VEAR_OG) + " ausgewählt werden\n";
+                    break;
+                case ER_DG: // 3.9 nur wenn 3.6
+                    if (!swOhneAnzahl.contains(Sw.VEAR_DG.id))
+                        text += "" + Sw.idZuText(Sw.ER_DG) + " kann nur mit " +
+                                Sw.idZuText(Sw.VEAR_DG) + " ausgewählt werden\n";
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // Wenn mindestens ein Verstoß, zeige alle Verstöße und gebe false zurück
+        if (!text.isEmpty()) {
+            fensterView.zeigeKonfliktFenster("Konstellation nicht erlaubt", text);
+            return false;
+        }
+        return true;
+    }
+
+    public static String erstelleCsvInhaltFenster(int[][] fensterSwMitAnzahl) {
 
 		StringBuilder sb = new StringBuilder();
 		sb.append("Sonderwunsch;Anzahl;Einzelpreis;Gesamtpreis\n");

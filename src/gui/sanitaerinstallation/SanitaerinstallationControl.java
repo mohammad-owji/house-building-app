@@ -6,6 +6,8 @@ import business.kunde.SwKategorie;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.util.Vector;
 
 public class SanitaerinstallationControl {
@@ -90,6 +92,60 @@ public class SanitaerinstallationControl {
 	}
 	
 	public void exportiereSonderwuenscheAlsCsv(int[][] sanitaerSwMitAnzahl) {
-		// TODO
+	    try {
+	        if (sanitaerSwMitAnzahl == null || sanitaerSwMitAnzahl.length == 0) {
+	            sanitaerView.zeigeInfo(
+	                "Export",
+	                "Keine Sonderwünsche zur Sanitärinstallation vorhanden."
+	            );
+	            return;
+	        }
+
+	        if (kundeModel.getKunde() == null) {
+	            sanitaerView.zeigeInfo(
+	                "Export fehlgeschlagen",
+	                "Kein Kunde ausgewählt."
+	            );
+	            return;
+	        }
+
+	        int kundennummer = kundeModel.getKunde().getIdKunde();
+	        String nachname = kundeModel.getKunde().getNachname();
+
+	        String dateiname =
+	            kundennummer + "_" + nachname + "_Sanitaerinstallation.csv";
+	        File file = new File(dateiname);
+
+	        try (FileWriter writer = new FileWriter(file)) {
+	            writer.write("Sonderwunsch;Anzahl;Einzelpreis;Gesamtpreis\n");
+
+	            for (int[] sw : sanitaerSwMitAnzahl) {
+	                Sw sonderwunsch = Sw.findeMitId(sw[0]);
+	                int anzahl = sw[1];
+	                double einzelpreis = sonderwunsch.preis;
+	                double gesamtpreis = anzahl * einzelpreis;
+
+	                writer.write(
+	                    sonderwunsch.bes + ";" +
+	                    anzahl + ";" +
+	                    einzelpreis + ";" +
+	                    gesamtpreis + "\n"
+	                );
+	            }
+	        }
+
+	        sanitaerView.zeigeInfo(
+	            "Export erfolgreich",
+	            "CSV-Datei wurde erstellt:\n" + file.getAbsolutePath()
+	        );
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        sanitaerView.zeigeInfo(
+	            "Export fehlgeschlagen",
+	            "Die CSV-Datei konnte nicht erstellt werden."
+	        );
+	    }
 	}
+
 }
