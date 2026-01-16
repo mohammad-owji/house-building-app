@@ -1,7 +1,7 @@
 package business.kunde;
 
 public class Kunde {
-	
+
 	// ---- Kundennummer -----
 	private int idKunde;
 	private int hausnummer;
@@ -9,17 +9,16 @@ public class Kunde {
 	private String nachname;
 	private String telefonnummer;
 	private String email;
-		  
-	public Kunde(int hausnummer, String vorname, String nachname, String telefonnummer, String email)
-	{
+
+	public Kunde(int hausnummer, String vorname, String nachname, String telefonnummer, String email) {
 		this.hausnummer = hausnummer;
 		this.vorname = vorname;
 		this.email = email;
 		this.telefonnummer = telefonnummer;
 		this.nachname = nachname;
 	}
-	
-	public Kunde(int kundeID, int hausnummer, String vorname, String nachname, String telefonnummer, String email){
+
+	public Kunde(int kundeID, int hausnummer, String vorname, String nachname, String telefonnummer, String email) {
 		this.idKunde = kundeID;
 		this.hausnummer = hausnummer;
 		this.vorname = vorname;
@@ -27,16 +26,16 @@ public class Kunde {
 		this.telefonnummer = telefonnummer;
 		this.nachname = nachname;
 	}
-	
+
 	public int getIdKunde() {
 		return idKunde;
 	}
-	
+
 	public void setIdKunde(int kundeID) {
 		this.idKunde = kundeID;
 	}
 	// ----------------------
-	
+
 	public int getHausnummer() {
 		return hausnummer;
 	}
@@ -52,15 +51,15 @@ public class Kunde {
 	public void setVorname(String vorname) {
 		this.vorname = vorname;
 	}
-	
+
 	public String getNachname() {
 		return nachname;
 	}
-	
+
 	public void setNachname(String nachname) {
 		this.nachname = nachname;
 	}
-	
+
 	public String getTelefonnummer() {
 		return telefonnummer;
 	}
@@ -87,12 +86,21 @@ public class Kunde {
 
 	public boolean isTelefonnummerValid() {
 		// nur Ziffern erlaubt
-		return telefonnummer != null && telefonnummer.matches("\\d+");
+		if (telefonnummer == null) {
+			return false;
+		}
+
+		return telefonnummer.matches("^\\+?[0-9 ]{7,15}$");
 	}
 
 	public boolean isEmailValid() {
 		// Minimalregel aus eurer User Story: muss ein '@' enthalten
-		return email != null && email.contains("@");
+		// Nach der explorativen Testphasen soll die Email logik erweitert werden
+		if (email == null) {
+			return false;
+		}
+
+		return email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 	}
 
 }
