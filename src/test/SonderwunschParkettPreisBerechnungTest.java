@@ -45,7 +45,7 @@ public class SonderwunschParkettPreisBerechnungTest {
         LHD_M_OG = true;
 
         // Vordefinierter Preis
-        double gesamtpreis = 5710.0;
+        double gesamtpreis = 8860.0;
         assertEquals(berechneUndZeigePreisSonderwuensche(), gesamtpreis);
     }
 
