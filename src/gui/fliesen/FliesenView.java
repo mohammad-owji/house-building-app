@@ -226,6 +226,7 @@ public class FliesenView extends BasisView {
 		return null;
 	}*/
 	
+    @Deprecated
 	@Override
     protected int[] checkboxenZuIntArray() {
     	Vector<Integer> v = new Vector<>();
@@ -268,7 +269,7 @@ public class FliesenView extends BasisView {
         txtGesamt.setText(String.format("%.2f", preis));
     }
     
-    protected int[][] checkboxenZuAnzahlSonderwuensche() {
+    public int[][] checkboxenZuAnzahlSonderwuensche() {
     	Vector<int[]> v = new Vector<>();
 
     	if (chckBxFKuecheEGOhne.isSelected()) {
