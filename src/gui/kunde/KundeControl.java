@@ -273,4 +273,11 @@ public class KundeControl {
 		}
 	}
 
+	public boolean isTextTooLong(String text, int maxLength) {
+		if (text == null) {
+			return false;
+		}
+		return text.length() > maxLength;
+	}
+
 }
