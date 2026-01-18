@@ -147,37 +147,37 @@ public final class KundeModel {
 	 * @return true if all required fields contain valid data; false otherwise
 	 * @throws SQLException
 	 */
-	public boolean isValidCustomer(Kunde kunde, boolean isUpdate) throws SQLException {
+	public String isValidCustomer(Kunde kunde, boolean isUpdate) throws SQLException {
 		KundeDaoImplementation kundeDAO = new KundeDaoImplementation();
 
 		if (kunde == null) {
 			System.err.println("❌ Validation failed: Kunde object is null.");
-			return false;
+			return "Kunde wurde nicht ausgewaehlt.";
 		}
 		// Validate Hausnummer (must be between 1 and 24)
 		if (kunde.getHausnummer() < 1 || kunde.getHausnummer() > 24) {
 			System.err.println("❌ Validation failed: Invalid house number.");
-			return false;
+			return "Hausnummer existiert nicht.";
 		}
 		// Validate first name
 		if (!kunde.isNameValid()) {
 			System.err.println("❌ Validation failed: First name is missing.");
-			return false;
+			return "Ein Vorname muss angegeben werden.";
 		}
 		// Validate last name
 		if (!kunde.isNachanameValid()) {
 			System.err.println("❌ Validation failed: Last name is missing.");
-			return false;
+			return "Ein Nachname muss angegeben werden.";
 		}
 		// Validate phone number (only digits)
 		if (!kunde.isTelefonnummerValid()) {
 			System.err.println("❌ Validation failed: Invalid phone number.");
-			return false;
+			return "Die Telefonnummer muss mit + beginnen und darf nur aus 7-15 Zahlen bestehen.";
 		}
 
 		if (!kunde.isEmailValid()) {
 			System.err.println("❌ Validation failed: Invalid email address.");
-			return false;
+			return "Email Adresse ist ungueltig.";
 		}
 
 		// Check if house number is already taken for new customers
@@ -185,9 +185,9 @@ public final class KundeModel {
 
 		if (!isUpdate && hausnummerBesetzt) {
 			System.err.println("Fehlgeschlagen: Die Hausnummer ist besetzt.");
-			return false;
+			return "Es existiert bereits ein Kunde für die ausgewählte Hausnummer.";
 		}
-		return true;
+		return "";
 	}
 
 	/**

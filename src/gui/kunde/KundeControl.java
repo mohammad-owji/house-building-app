@@ -170,8 +170,9 @@ public class KundeControl {
 	public void speichereKunden(Kunde kunde) {
 		try {
 			// Kundendaten Validieren auf Korrektheit
-			if (!kundeModel.isValidCustomer(kunde, false)) {
-				kundeView.zeigeFehlermeldung("Ungültige Eingabe", "Bitte prüfen Sie die Kundendaten.");
+			String validation = kundeModel.isValidCustomer(kunde, false);
+			if (!validation.isEmpty()) {
+				kundeView.zeigeFehlermeldung("Ungültige Eingabe",  String.format("Bitte prüfen Sie die Kundendaten. Es gibt folgende Probleme:\n%s",  validation));
 				return;
 			}
 			kundeModel.speichereKunden(kunde);
@@ -224,8 +225,9 @@ public class KundeControl {
 
 	public void updateKunde(Kunde kunde) {
 		try {
-			if (!kundeModel.isValidCustomer(kunde, true)) {
-				kundeView.zeigeFehlermeldung("Ungültige Eingabe", "Bitte prüfen Sie die Kundendaten.");
+			String validation = kundeModel.isValidCustomer(kunde, false);
+			if (!validation.isEmpty()) {
+				kundeView.zeigeFehlermeldung("Ungültige Eingabe",  String.format("Bitte prüfen Sie die Kundendaten. Es gibt folgende Probleme:\n%s",  validation));
 				return;
 			}
 

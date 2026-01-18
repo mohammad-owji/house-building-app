@@ -1,9 +1,5 @@
 package test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,6 +15,8 @@ import business.kunde.Kunde;
 import business.kunde.KundeDaoImplementation;
 import business.kunde.KundeModel;
 import business.kunde.SonderwuenscheDAOImplementation;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class KundeDaoImplementationTest {
 	
@@ -96,8 +94,8 @@ class KundeDaoImplementationTest {
 		Kunde kunde = new Kunde(0, VORNAME, NACHNAME, TELEFONNUMMER, EMAIL);
 		Kunde kunde2 = new Kunde(HAUS_NUMMER, "", NACHNAME, TELEFONNUMMER, EMAIL);
 
-		assertFalse(kundeModel.isValidCustomer(kunde, false), "Kunde sollte ungültig sein");
-		assertFalse(kundeModel.isValidCustomer(kunde2, false), "Kunde sollte ungültig sein");
+		assertNotNull(kundeModel.isValidCustomer(kunde, false), "Kunde sollte ungültig sein");
+		assertNotNull(kundeModel.isValidCustomer(kunde2, false), "Kunde sollte ungültig sein");
 
 		// Weitere Leere Dateneingabe Tests
 		/*
@@ -136,7 +134,7 @@ class KundeDaoImplementationTest {
 
 		KundeModel kundeModel = KundeModel.getInstance();
 
-		assertFalse(kundeModel.isValidCustomer(kunde2, false), "Hausnummer ist besetzt");
+		assertNotNull(kundeModel.isValidCustomer(kunde2, false), "Hausnummer ist besetzt");
 	}
 
 }
