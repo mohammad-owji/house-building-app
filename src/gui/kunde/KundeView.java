@@ -135,18 +135,38 @@ public class KundeView {
 		// Vorname
 		gridPane.add(lblVorname, 0, 4);
 		gridPane.add(txtVorname, 1, 4);
+		txtVorname.setOnKeyTyped(e ->{
+			if (kundeControl.isTextTooLong(txtVorname.getText(), 25)) {
+				zeigeFehlermeldung("Fehler", "Der Vorname ist zu lang (max. 25 Zeichen).");
+			}
+		});
 
 		// Nachname
 		gridPane.add(lblNachname, 0, 5);
 		gridPane.add(txtNachname, 1, 5);
+		txtNachname.setOnKeyTyped(e -> {
+			if (kundeControl.isTextTooLong(txtNachname.getText(), 25)) {
+				zeigeFehlermeldung("Fehler", "Der Nachname ist zu lang (max. 25 Zeichen).");
+			}
+		});
 
 		// Telefonnummer
 		gridPane.add(lblNummer, 0, 6);
 		gridPane.add(txtNummer, 1, 6);
+		txtNummer.setOnKeyTyped(e -> {
+			if (kundeControl.isTextTooLong(txtNummer.getText(), 20)) {
+				zeigeFehlermeldung("Fehler", "Die Telefonnummer ist zu lang (max. 20 Zeichen).");
+			}
+		});
 
 		// E-Mail
 		gridPane.add(lblEmail, 0, 7);
 		gridPane.add(txtEmail, 1, 7);
+		txtEmail.setOnKeyTyped(e -> {
+			if (kundeControl.isTextTooLong(txtEmail.getText(), 50)) {
+				zeigeFehlermeldung("Fehler", "Die E-Mail-Adresse ist zu lang (max. 50 Zeichen).");
+			}
+		});
 
 		// Buttons
 		gridPane.add(btnAnlegen, 0, 9);
